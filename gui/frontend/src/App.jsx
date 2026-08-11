@@ -98,21 +98,8 @@ const REFERENCE_DEFAULT_PAYMENTS = [
   }
 ];
 
-const detectDevicePlatform = () => {
-  if (typeof window === 'undefined') return 'responsive';
-  const ua = navigator.userAgent || navigator.vendor || window.opera || '';
-  if (/iPad|iPhone|iPod/.test(ua) && !window.MSStream) {
-    return 'ios';
-  }
-  if (/android/i.test(ua)) {
-    return 'android';
-  }
-  return 'responsive';
-};
-
 export default function App() {
   const [currentTab, setCurrentTab] = useState('dashboard'); // dashboard, send, history, cards, qr, profile
-  const [deviceMode, setDeviceMode] = useState(detectDevicePlatform); // auto-detected: 'responsive', 'ios', or 'android'
   const [token, setToken] = useState(() => {
     try {
       return localStorage.getItem('simplepay_token') || '';
@@ -801,580 +788,298 @@ export default function App() {
         </div>
       </header>
 
-      {/* Main Container depending on deviceMode */}
-      {deviceMode === 'both' ? (
-        /* Dual Side-by-Side Device Frames (matches reference image screenshot directly) */
-        <div className="max-w-[1300px] mx-auto p-4 sm:p-8 flex flex-col lg:flex-row items-center justify-center gap-8 lg:gap-12 min-h-[calc(100vh-60px)]">
-          {/* Left Device: iPhone Frame */}
-          <div className="w-full max-w-[400px] bg-neutral-900 p-3.5 rounded-[52px] shadow-2xl border-[4px] border-neutral-700 relative">
-            <div className="bg-[#F7F6F3] rounded-[42px] overflow-hidden text-[#1A1A1A] relative min-h-[780px] flex flex-col justify-between shadow-inner">
-              {/* iPhone Status Bar & Notch */}
-              <div className="bg-[#F7F6F3] pt-3 px-6 pb-2 flex justify-between items-center text-xs font-semibold text-[#1A1A1A]">
-                <span>9:41</span>
-                {/* Dynamic Island Notch */}
-                <div className="w-24 h-5 bg-black rounded-full mx-auto shadow-sm" />
-                <div className="flex items-center gap-1.5">
-                  <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3c-4.97 0-9 4.03-9 9 0 2.12.74 4.07 1.97 5.61L4.35 19.4c-.2.2-.2.51 0 .71.2.2.51.2.71 0l1.83-1.83C8.43 19.38 10.15 20 12 20c4.97 0 9-4.03 9-9s-4.03-9-9-9z"/></svg>
-                  <div className="w-5 h-2.5 border border-black rounded-sm p-0.5 flex items-center"><div className="w-full h-full bg-black rounded-xs" /></div>
-                </div>
+      {/* Responsive Web Application Layout */}
+      <div className="min-h-[calc(100vh-60px)] sm:pl-64 flex flex-col justify-between">
+        {/* Desktop Sidebar Navigation */}
+        <aside className="fixed left-0 top-[53px] bottom-0 w-64 bg-white border-r border-[#E5E7EB] p-6 hidden sm:flex flex-col justify-between z-40">
+          <div>
+            <div className="flex items-center gap-3 mb-8">
+              <div className="w-9 h-9 rounded-xl bg-[#1A1A1A] text-white flex items-center justify-center font-bold text-sm shadow-sm">
+                S
               </div>
-
-              {/* iPhone Screen Header */}
-              <div className="px-5 pt-2 pb-3">
-                <div className="flex justify-between items-center mb-1">
-                  <span className="text-xl font-extrabold text-[#1A1A1A] tracking-tight">SimplePay</span>
-                  <div className="flex items-center gap-2">
-                    <button onClick={() => setShowNotifications(!showNotifications)} className="w-8 h-8 rounded-full bg-white border border-[#E5E7EB] flex items-center justify-center text-[#1A1A1A] shadow-sm relative">
-                      <Bell className="w-4 h-4 text-[#1A1A1A]" />
-                      {notifications.some(n => !n.read) && <span className="absolute top-1.5 right-1.5 w-1.5 h-1.5 bg-[#E87A71] rounded-full" />}
-                    </button>
-                    <div className="w-8 h-8 rounded-full bg-slate-300 border border-[#E5E7EB] overflow-hidden flex items-center justify-center font-bold text-xs text-[#1A1A1A]">
-                      {profile?.full_name ? profile.full_name.split(' ').map(n=>n[0]).join('') : 'PS'}
-                    </div>
-                  </div>
-                </div>
-                <div className="text-xs text-[#6B7280] font-medium">Welcome back, <strong className="text-[#1A1A1A] font-semibold">{profile?.full_name || 'Prateek Singh'}</strong></div>
-              </div>
-
-              {/* Screen Body */}
-              <div className="px-4 pb-20 space-y-4 overflow-y-auto max-h-[660px]">
-                {currentTab === 'dashboard' && (
-                  <DashboardView
-                    stats={stats}
-                    payments={payments}
-                    profile={profile}
-                    setCurrentTab={setCurrentTab}
-                    setSelectedReceipt={setSelectedReceipt}
-                    triggerSeed={async () => {
-                      setLoading(true);
-                      await fetch('/api/proxy/seed', { method: 'POST', headers: { 'Authorization': `Bearer ${token}` } });
-                      await refreshData();
-                    }}
-                    walletBalance={walletBalance}
-                    setWalletBalance={setWalletBalance}
-                    linkedBanks={linkedBanks}
-                    addTransaction={addTransaction}
-                    setNotifications={setNotifications}
-                    coupons={coupons}
-                  />
-                )}
-                {currentTab === 'send' && <SendMoneyView token={token} profile={profile} onSuccess={() => { setCurrentTab('dashboard'); refreshData(); }} favorites={favorites} setFavorites={setFavorites} contacts={contacts} setContacts={setContacts} pendingRequests={pendingRequests} setPendingRequests={setPendingRequests} walletBalance={walletBalance} setWalletBalance={setWalletBalance} addTransaction={addTransaction} setNotifications={setNotifications} appSettings={appSettings} />}
-                {currentTab === 'bills' && <BillsView walletBalance={walletBalance} setWalletBalance={setWalletBalance} addTransaction={addTransaction} setNotifications={setNotifications} />}
-                {currentTab === 'history' && <HistoryView token={token} payments={payments} setSelectedReceipt={setSelectedReceipt} refreshData={refreshData} />}
-                {currentTab === 'cards' && <CardsView token={token} cards={cards} profile={profile} refreshData={refreshData} linkedBanks={linkedBanks} setLinkedBanks={setLinkedBanks} setNotifications={setNotifications} />}
-                {currentTab === 'qr' && <QrView profile={profile} onScanSuccess={(payload) => { setCurrentTab('dashboard'); setShowChargeModal(true); }} />}
-                {currentTab === 'profile' && <ProfileView token={token} profile={profile} refreshData={refreshData} securitySettings={securitySettings} setSecuritySettings={setSecuritySettings} appSettings={appSettings} setAppSettings={setAppSettings} darkMode={darkMode} toggleTheme={toggleTheme} />}
-              </div>
-
-              {/* iPhone Bottom Navigation Bar */}
-              <PhoneBottomBar currentTab={currentTab} setCurrentTab={setCurrentTab} setShowChargeModal={setShowChargeModal} />
-            </div>
-          </div>
-
-          {/* Right Device: Android Frame */}
-          <div className="w-full max-w-[400px] bg-neutral-900 p-3.5 rounded-[44px] shadow-2xl border-[4px] border-neutral-700 relative">
-            <div className="bg-[#F7F6F3] rounded-[36px] overflow-hidden text-[#1A1A1A] relative min-h-[780px] flex flex-col justify-between shadow-inner">
-              {/* Android Status Bar with Hole Punch Camera */}
-              <div className="bg-[#F7F6F3] pt-3 px-5 pb-2 flex justify-between items-center text-xs font-semibold text-[#1A1A1A]">
-                <span>9:30</span>
-                {/* Punch Hole Camera */}
-                <div className="w-3.5 h-3.5 bg-black rounded-full border border-neutral-800 shadow-inner" />
-                <div className="flex items-center gap-1.5">
-                  <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3c-4.97 0-9 4.03-9 9 0 2.12.74 4.07 1.97 5.61L4.35 19.4c-.2.2-.2.51 0 .71.2.2.51.2.71 0l1.83-1.83C8.43 19.38 10.15 20 12 20c4.97 0 9-4.03 9-9s-4.03-9-9-9z"/></svg>
-                  <div className="w-4 h-2 bg-black rounded-xs" />
-                </div>
-              </div>
-
-              {/* Android Screen Header */}
-              <div className="px-5 pt-2 pb-3">
-                <div className="flex justify-between items-center">
-                  <div className="flex items-center gap-2.5">
-                    <button onClick={() => setCurrentTab('dashboard')} className="text-[#1A1A1A] hover:opacity-80">
-                      <Menu className="w-5 h-5" />
-                    </button>
-                    <span className="text-xl font-extrabold text-[#1A1A1A] tracking-tight">SimplePay</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <button onClick={() => setShowNotifications(!showNotifications)} className="w-8 h-8 rounded-full bg-white border border-[#E5E7EB] flex items-center justify-center text-[#1A1A1A] shadow-sm relative">
-                      <Bell className="w-4 h-4 text-[#1A1A1A]" />
-                      {notifications.some(n => !n.read) && <span className="absolute top-1.5 right-1.5 w-1.5 h-1.5 bg-[#E87A71] rounded-full" />}
-                    </button>
-                    <div className="w-8 h-8 rounded-full bg-slate-300 border border-[#E5E7EB] overflow-hidden flex items-center justify-center font-bold text-xs text-[#1A1A1A]">
-                      {profile?.full_name ? profile.full_name.split(' ').map(n=>n[0]).join('') : 'PS'}
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Screen Body */}
-              <div className="px-4 pb-20 space-y-4 overflow-y-auto max-h-[660px]">
-                {currentTab === 'dashboard' && (
-                  <DashboardView
-                    stats={stats}
-                    payments={payments}
-                    profile={profile}
-                    setCurrentTab={setCurrentTab}
-                    setSelectedReceipt={setSelectedReceipt}
-                    triggerSeed={async () => {
-                      setLoading(true);
-                      await fetch('/api/proxy/seed', { method: 'POST', headers: { 'Authorization': `Bearer ${token}` } });
-                      await refreshData();
-                    }}
-                    walletBalance={walletBalance}
-                    setWalletBalance={setWalletBalance}
-                    linkedBanks={linkedBanks}
-                    addTransaction={addTransaction}
-                    setNotifications={setNotifications}
-                    coupons={coupons}
-                    showSummaryGauge={true}
-                  />
-                )}
-                {currentTab === 'send' && <SendMoneyView token={token} profile={profile} onSuccess={() => { setCurrentTab('dashboard'); refreshData(); }} favorites={favorites} setFavorites={setFavorites} contacts={contacts} setContacts={setContacts} pendingRequests={pendingRequests} setPendingRequests={setPendingRequests} walletBalance={walletBalance} setWalletBalance={setWalletBalance} addTransaction={addTransaction} setNotifications={setNotifications} appSettings={appSettings} />}
-                {currentTab === 'bills' && <BillsView walletBalance={walletBalance} setWalletBalance={setWalletBalance} addTransaction={addTransaction} setNotifications={setNotifications} />}
-                {currentTab === 'history' && <HistoryView token={token} payments={payments} setSelectedReceipt={setSelectedReceipt} refreshData={refreshData} />}
-                {currentTab === 'cards' && <CardsView token={token} cards={cards} profile={profile} refreshData={refreshData} linkedBanks={linkedBanks} setLinkedBanks={setLinkedBanks} setNotifications={setNotifications} />}
-                {currentTab === 'qr' && <QrView profile={profile} onScanSuccess={(payload) => { setCurrentTab('dashboard'); setShowChargeModal(true); }} />}
-                {currentTab === 'profile' && <ProfileView token={token} profile={profile} refreshData={refreshData} securitySettings={securitySettings} setSecuritySettings={setSecuritySettings} appSettings={appSettings} setAppSettings={setAppSettings} darkMode={darkMode} toggleTheme={toggleTheme} />}
-              </div>
-
-              {/* Android Bottom Navigation Bar */}
-              <PhoneBottomBar currentTab={currentTab} setCurrentTab={setCurrentTab} setShowChargeModal={setShowChargeModal} />
-            </div>
-          </div>
-        </div>
-      ) : deviceMode === 'ios' ? (
-        /* Single iPhone Frame View */
-        <div className="max-w-[1250px] mx-auto p-4 sm:p-8 flex justify-center items-center min-h-[calc(100vh-60px)]">
-          <div className="w-full max-w-[420px] bg-neutral-900 p-4 rounded-[56px] shadow-2xl border-[4px] border-neutral-700 relative">
-            <div className="bg-[#F7F6F3] rounded-[44px] overflow-hidden text-[#1A1A1A] relative min-h-[820px] flex flex-col justify-between shadow-inner">
-              {/* iPhone Status Bar & Notch */}
-              <div className="bg-[#F7F6F3] pt-3.5 px-6 pb-2 flex justify-between items-center text-xs font-semibold text-[#1A1A1A]">
-                <span>9:41</span>
-                <div className="w-24 h-5 bg-black rounded-full mx-auto shadow-sm" />
-                <div className="flex items-center gap-1.5">
-                  <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3c-4.97 0-9 4.03-9 9 0 2.12.74 4.07 1.97 5.61L4.35 19.4c-.2.2-.2.51 0 .71.2.2.51.2.71 0l1.83-1.83C8.43 19.38 10.15 20 12 20c4.97 0 9-4.03 9-9s-4.03-9-9-9z"/></svg>
-                  <div className="w-5 h-2.5 border border-black rounded-sm p-0.5 flex items-center"><div className="w-full h-full bg-black rounded-xs" /></div>
-                </div>
-              </div>
-
-              {/* iPhone Header */}
-              <div className="px-5 pt-2 pb-3">
-                <div className="flex justify-between items-center mb-1">
-                  <span className="text-xl font-extrabold text-[#1A1A1A] tracking-tight">SimplePay</span>
-                  <div className="flex items-center gap-2">
-                    <button onClick={() => setShowNotifications(!showNotifications)} className="w-8.5 h-8.5 rounded-full bg-white border border-[#E5E7EB] flex items-center justify-center text-[#1A1A1A] shadow-sm relative">
-                      <Bell className="w-4 h-4 text-[#1A1A1A]" />
-                      {notifications.some(n => !n.read) && <span className="absolute top-1.5 right-1.5 w-1.5 h-1.5 bg-[#E87A71] rounded-full" />}
-                    </button>
-                    <div className="w-8.5 h-8.5 rounded-full bg-slate-300 border border-[#E5E7EB] overflow-hidden flex items-center justify-center font-bold text-xs text-[#1A1A1A]">
-                      {profile?.full_name ? profile.full_name.split(' ').map(n=>n[0]).join('') : 'PS'}
-                    </div>
-                  </div>
-                </div>
-                <div className="text-xs text-[#6B7280] font-medium">Welcome back, <strong className="text-[#1A1A1A] font-semibold">{profile?.full_name || 'Prateek Singh'}</strong></div>
-              </div>
-
-              {/* Screen Body */}
-              <div className="px-4 pb-20 space-y-4 overflow-y-auto max-h-[700px]">
-                {currentTab === 'dashboard' && (
-                  <DashboardView
-                    stats={stats}
-                    payments={payments}
-                    profile={profile}
-                    setCurrentTab={setCurrentTab}
-                    setSelectedReceipt={setSelectedReceipt}
-                    triggerSeed={async () => {
-                      setLoading(true);
-                      await fetch('/api/proxy/seed', { method: 'POST', headers: { 'Authorization': `Bearer ${token}` } });
-                      await refreshData();
-                    }}
-                    walletBalance={walletBalance}
-                    setWalletBalance={setWalletBalance}
-                    linkedBanks={linkedBanks}
-                    addTransaction={addTransaction}
-                    setNotifications={setNotifications}
-                    coupons={coupons}
-                  />
-                )}
-                {currentTab === 'send' && <SendMoneyView token={token} profile={profile} onSuccess={() => { setCurrentTab('dashboard'); refreshData(); }} favorites={favorites} setFavorites={setFavorites} contacts={contacts} setContacts={setContacts} pendingRequests={pendingRequests} setPendingRequests={setPendingRequests} walletBalance={walletBalance} setWalletBalance={setWalletBalance} addTransaction={addTransaction} setNotifications={setNotifications} appSettings={appSettings} />}
-                {currentTab === 'bills' && <BillsView walletBalance={walletBalance} setWalletBalance={setWalletBalance} addTransaction={addTransaction} setNotifications={setNotifications} />}
-                {currentTab === 'history' && <HistoryView token={token} payments={payments} setSelectedReceipt={setSelectedReceipt} refreshData={refreshData} />}
-                {currentTab === 'cards' && <CardsView token={token} cards={cards} profile={profile} refreshData={refreshData} linkedBanks={linkedBanks} setLinkedBanks={setLinkedBanks} setNotifications={setNotifications} />}
-                {currentTab === 'qr' && <QrView profile={profile} onScanSuccess={(payload) => { setCurrentTab('dashboard'); setShowChargeModal(true); }} />}
-                {currentTab === 'profile' && <ProfileView token={token} profile={profile} refreshData={refreshData} securitySettings={securitySettings} setSecuritySettings={setSecuritySettings} appSettings={appSettings} setAppSettings={setAppSettings} darkMode={darkMode} toggleTheme={toggleTheme} />}
-              </div>
-
-              {/* iPhone Bottom Bar */}
-              <PhoneBottomBar currentTab={currentTab} setCurrentTab={setCurrentTab} setShowChargeModal={setShowChargeModal} />
-            </div>
-          </div>
-        </div>
-      ) : deviceMode === 'android' ? (
-        /* Single Android Frame View */
-        <div className="max-w-[1250px] mx-auto p-4 sm:p-8 flex justify-center items-center min-h-[calc(100vh-60px)]">
-          <div className="w-full max-w-[420px] bg-neutral-900 p-4 rounded-[48px] shadow-2xl border-[4px] border-neutral-700 relative">
-            <div className="bg-[#F7F6F3] rounded-[40px] overflow-hidden text-[#1A1A1A] relative min-h-[820px] flex flex-col justify-between shadow-inner">
-              {/* Android Status Bar */}
-              <div className="bg-[#F7F6F3] pt-3.5 px-6 pb-2 flex justify-between items-center text-xs font-semibold text-[#1A1A1A]">
-                <span>9:30</span>
-                <div className="w-3.5 h-3.5 bg-black rounded-full border border-neutral-800 shadow-inner" />
-                <div className="flex items-center gap-1.5">
-                  <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3c-4.97 0-9 4.03-9 9 0 2.12.74 4.07 1.97 5.61L4.35 19.4c-.2.2-.2.51 0 .71.2.2.51.2.71 0l1.83-1.83C8.43 19.38 10.15 20 12 20c4.97 0 9-4.03 9-9s-4.03-9-9-9z"/></svg>
-                  <div className="w-4 h-2 bg-black rounded-xs" />
-                </div>
-              </div>
-
-              {/* Android Header */}
-              <div className="px-5 pt-2 pb-3">
-                <div className="flex justify-between items-center">
-                  <div className="flex items-center gap-2.5">
-                    <button onClick={() => setCurrentTab('dashboard')} className="text-[#1A1A1A] hover:opacity-80">
-                      <Menu className="w-5 h-5" />
-                    </button>
-                    <span className="text-xl font-extrabold text-[#1A1A1A] tracking-tight">SimplePay</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <button onClick={() => setShowNotifications(!showNotifications)} className="w-8.5 h-8.5 rounded-full bg-white border border-[#E5E7EB] flex items-center justify-center text-[#1A1A1A] shadow-sm relative">
-                      <Bell className="w-4 h-4 text-[#1A1A1A]" />
-                      {notifications.some(n => !n.read) && <span className="absolute top-1.5 right-1.5 w-1.5 h-1.5 bg-[#E87A71] rounded-full" />}
-                    </button>
-                    <div className="w-8.5 h-8.5 rounded-full bg-slate-300 border border-[#E5E7EB] overflow-hidden flex items-center justify-center font-bold text-xs text-[#1A1A1A]">
-                      {profile?.full_name ? profile.full_name.split(' ').map(n=>n[0]).join('') : 'PS'}
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Screen Body */}
-              <div className="px-4 pb-20 space-y-4 overflow-y-auto max-h-[700px]">
-                {currentTab === 'dashboard' && (
-                  <DashboardView
-                    stats={stats}
-                    payments={payments}
-                    profile={profile}
-                    setCurrentTab={setCurrentTab}
-                    setSelectedReceipt={setSelectedReceipt}
-                    triggerSeed={async () => {
-                      setLoading(true);
-                      await fetch('/api/proxy/seed', { method: 'POST', headers: { 'Authorization': `Bearer ${token}` } });
-                      await refreshData();
-                    }}
-                    walletBalance={walletBalance}
-                    setWalletBalance={setWalletBalance}
-                    linkedBanks={linkedBanks}
-                    addTransaction={addTransaction}
-                    setNotifications={setNotifications}
-                    coupons={coupons}
-                    showSummaryGauge={true}
-                  />
-                )}
-                {currentTab === 'send' && <SendMoneyView token={token} profile={profile} onSuccess={() => { setCurrentTab('dashboard'); refreshData(); }} favorites={favorites} setFavorites={setFavorites} contacts={contacts} setContacts={setContacts} pendingRequests={pendingRequests} setPendingRequests={setPendingRequests} walletBalance={walletBalance} setWalletBalance={setWalletBalance} addTransaction={addTransaction} setNotifications={setNotifications} appSettings={appSettings} />}
-                {currentTab === 'bills' && <BillsView walletBalance={walletBalance} setWalletBalance={setWalletBalance} addTransaction={addTransaction} setNotifications={setNotifications} />}
-                {currentTab === 'history' && <HistoryView token={token} payments={payments} setSelectedReceipt={setSelectedReceipt} refreshData={refreshData} />}
-                {currentTab === 'cards' && <CardsView token={token} cards={cards} profile={profile} refreshData={refreshData} linkedBanks={linkedBanks} setLinkedBanks={setLinkedBanks} setNotifications={setNotifications} />}
-                {currentTab === 'qr' && <QrView profile={profile} onScanSuccess={(payload) => { setCurrentTab('dashboard'); setShowChargeModal(true); }} />}
-                {currentTab === 'profile' && <ProfileView token={token} profile={profile} refreshData={refreshData} securitySettings={securitySettings} setSecuritySettings={setSecuritySettings} appSettings={appSettings} setAppSettings={setAppSettings} darkMode={darkMode} toggleTheme={toggleTheme} />}
-              </div>
-
-              {/* Android Bottom Bar */}
-              <PhoneBottomBar currentTab={currentTab} setCurrentTab={setCurrentTab} setShowChargeModal={setShowChargeModal} />
-            </div>
-          </div>
-        </div>
-      ) : (
-        /* Full Responsive Web Layout */
-        <div className="min-h-[calc(100vh-60px)] sm:pl-64 flex flex-col justify-between">
-          {/* Desktop Sidebar Navigation */}
-          <aside className="fixed left-0 top-[53px] bottom-0 w-64 bg-white border-r border-[#E5E7EB] p-6 hidden sm:flex flex-col justify-between z-40">
-            <div>
-              <div className="flex items-center gap-3 mb-8">
-                <div className="w-9 h-9 rounded-xl bg-[#1A1A1A] text-white flex items-center justify-center font-bold text-sm shadow-sm">
-                  S
-                </div>
-                <span className="text-lg font-extrabold text-[#1A1A1A] tracking-tight">SimplePay</span>
-              </div>
-
-              <nav className="space-y-1.5">
-                {[
-                  { id: 'dashboard', label: 'Dashboard', icon: Home },
-                  { id: 'send', label: 'Send Money', icon: Send },
-                  { id: 'bills', label: 'Pay Bills & Recharge', icon: FileText },
-                  { id: 'history', label: 'History', icon: History },
-                  { id: 'cards', label: 'Cards Wallet', icon: CreditCardIcon },
-                  { id: 'qr', label: 'QR Payments', icon: QrCode },
-                  { id: 'profile', label: 'Profile', icon: User }
-                ].map(item => {
-                  const Icon = item.icon;
-                  const isActive = currentTab === item.id;
-                  return (
-                    <button
-                      key={item.id}
-                      onClick={() => setCurrentTab(item.id)}
-                      className={`w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-xs font-bold transition-all ${
-                        isActive 
-                          ? 'bg-[#1A1A1A] text-white shadow-sm' 
-                          : 'text-[#6B7280] hover:bg-[#F3F4F6] hover:text-[#1A1A1A]'
-                      }`}
-                    >
-                      <Icon className="w-4 h-4" />
-                      {item.label}
-                    </button>
-                  );
-                })}
-              </nav>
+              <span className="text-lg font-extrabold text-[#1A1A1A] tracking-tight">SimplePay</span>
             </div>
 
-            <div className="space-y-3 pt-4 border-t border-[#E5E7EB]">
-              <div className="flex justify-between items-center">
-                <button
-                  onClick={toggleTheme}
-                  className="p-2.5 rounded-xl bg-white border border-[#E5E7EB] text-[#6B7280] hover:text-[#1A1A1A] shadow-sm transition-all"
-                >
-                  {darkMode ? <Sun className="w-4 h-4 text-amber-500" /> : <Moon className="w-4 h-4 text-[#1A1A1A]" />}
-                </button>
-                <button
-                  onClick={handleLogout}
-                  className="text-xs font-bold text-[#E87A71] hover:underline"
-                >
-                  Log Out
-                </button>
-              </div>
-            </div>
-          </aside>
-
-          {/* Main Workspace Body */}
-          <main className="p-4 sm:p-6 lg:p-8 max-w-[1250px] mx-auto w-full pb-28 sm:pb-8">
-            {/* Header toolbar */}
-            <header className="flex justify-between items-center mb-6">
-              <div>
-                <h1 className="text-xl md:text-2xl font-bold text-[#1A1A1A] tracking-tight flex items-center gap-2">
-                  SimplePay Wallet
-                  {loading && <RefreshCw className="w-4 h-4 text-[#6B7280] animate-spin" />}
-                </h1>
-                <p className="text-xs md:text-sm text-[#6B7280] font-medium mt-0.5">
-                  Welcome back, <strong className="text-[#1A1A1A] font-semibold">{profile.full_name || user?.full_name || 'Prateek Singh'}</strong>
-                </p>
-              </div>
-
-              <div className="flex items-center gap-2 md:gap-3">
-                <button
-                  onClick={refreshData}
-                  className="p-2.5 rounded-xl bg-white border border-[#E5E7EB] hover:bg-gray-50 transition-all text-[#6B7280] shadow-sm"
-                  title="Refresh Dashboard"
-                >
-                  <RefreshCw className="w-4 h-4" />
-                </button>
-
-                {/* Notification Bell */}
-                <div className="relative">
-                  <button
-                    onClick={() => setShowNotifications(!showNotifications)}
-                    className="p-2.5 rounded-xl bg-white border border-[#E5E7EB] hover:bg-gray-50 transition-all text-[#6B7280] shadow-sm relative"
-                    title="Notifications"
-                  >
-                    <Bell className="w-4 h-4 text-[#1A1A1A]" />
-                    {notifications.some(n => !n.read) && (
-                      <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-[#E87A71] rounded-full" />
-                    )}
-                  </button>
-
-                  <AnimatePresence>
-                    {showNotifications && (
-                      <motion.div
-                        initial={{ opacity: 0, y: 10, scale: 0.95 }}
-                        animate={{ opacity: 1, y: 0, scale: 1 }}
-                        exit={{ opacity: 0, y: 10, scale: 0.95 }}
-                        className="absolute right-0 mt-2 w-72 bg-white border border-[#E5E7EB] rounded-2xl shadow-xl z-[110] p-4 space-y-3 max-h-96 overflow-y-auto"
-                      >
-                        <div className="flex justify-between items-center border-b border-[#E5E7EB] pb-2">
-                          <span className="text-[10px] font-bold uppercase tracking-wider text-[#6B7280]">Notifications</span>
-                          <button
-                            onClick={() => setNotifications(prev => prev.map(n => ({ ...n, read: true })))}
-                            className="text-[10px] font-bold text-[#1A1A1A] hover:underline"
-                          >
-                            Mark all read
-                          </button>
-                        </div>
-                        {notifications.length === 0 ? (
-                          <p className="text-xs text-[#6B7280] text-center py-4">No new notifications</p>
-                        ) : (
-                          <div className="space-y-2.5">
-                            {notifications.map(n => (
-                              <div key={n.id} className={`p-2.5 rounded-xl text-xs transition-colors ${n.read ? 'opacity-65' : 'bg-[#F7F6F3] font-medium border-l-2 border-[#1A1A1A]'}`}>
-                                <div className="flex justify-between items-start gap-1">
-                                  <span className="text-[#1A1A1A] font-semibold">{n.title}</span>
-                                  <span className="text-[8px] text-[#6B7280] font-normal">{n.time}</span>
-                                </div>
-                                <p className="text-[10px] text-[#6B7280] mt-0.5">{n.msg}</p>
-                              </div>
-                            ))}
-                          </div>
-                        )}
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
-                </div>
-              </div>
-            </header>
-
-            {/* Tab views layout with animation */}
-            <AnimatePresence mode="wait">
-              <motion.div
-                key={currentTab}
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -10 }}
-                transition={{ duration: 0.15 }}
-              >
-                {currentTab === 'dashboard' && (
-                  <DashboardView
-                    stats={stats}
-                    payments={payments}
-                    profile={profile}
-                    setCurrentTab={setCurrentTab}
-                    setSelectedReceipt={setSelectedReceipt}
-                    triggerSeed={async () => {
-                      setLoading(true);
-                      await fetch('/api/proxy/seed', {
-                        method: 'POST',
-                        headers: { 'Authorization': `Bearer ${token}` }
-                      });
-                      await refreshData();
-                    }}
-                    walletBalance={walletBalance}
-                    setWalletBalance={setWalletBalance}
-                    linkedBanks={linkedBanks}
-                    addTransaction={addTransaction}
-                    setNotifications={setNotifications}
-                    coupons={coupons}
-                    showSummaryGauge={true}
-                  />
-                )}
-                
-                {currentTab === 'send' && (
-                  <SendMoneyView
-                    token={token}
-                    profile={profile}
-                    onSuccess={() => {
-                      setCurrentTab('dashboard');
-                      refreshData();
-                    }}
-                    favorites={favorites}
-                    setFavorites={setFavorites}
-                    contacts={contacts}
-                    setContacts={setContacts}
-                    pendingRequests={pendingRequests}
-                    setPendingRequests={setPendingRequests}
-                    walletBalance={walletBalance}
-                    setWalletBalance={setWalletBalance}
-                    addTransaction={addTransaction}
-                    setNotifications={setNotifications}
-                    appSettings={appSettings}
-                  />
-                )}
-
-                {currentTab === 'bills' && (
-                  <BillsView
-                    walletBalance={walletBalance}
-                    setWalletBalance={setWalletBalance}
-                    addTransaction={addTransaction}
-                    setNotifications={setNotifications}
-                  />
-                )}
-
-                {currentTab === 'history' && (
-                  <HistoryView
-                    token={token}
-                    payments={payments}
-                    setSelectedReceipt={setSelectedReceipt}
-                    refreshData={refreshData}
-                  />
-                )}
-
-                {currentTab === 'cards' && (
-                  <CardsView
-                    token={token}
-                    cards={cards}
-                    profile={profile}
-                    refreshData={refreshData}
-                    linkedBanks={linkedBanks}
-                    setLinkedBanks={setLinkedBanks}
-                    setNotifications={setNotifications}
-                  />
-                )}
-
-                {currentTab === 'qr' && (
-                  <QrView
-                    profile={profile}
-                    onScanSuccess={(payload) => {
-                      setCurrentTab('dashboard');
-                      setShowChargeModal(true);
-                      setTimeout(() => {
-                        document.getElementById('charge_customer').value = payload.merchant_name || '';
-                        document.getElementById('charge_amount').value = payload.amount || '0';
-                        document.getElementById('charge_desc').value = `[QR Scan] ${payload.description || ''}`;
-                      }, 100);
-                    }}
-                  />
-                )}
-
-                {currentTab === 'profile' && (
-                  <ProfileView
-                    token={token}
-                    profile={profile}
-                    refreshData={refreshData}
-                    securitySettings={securitySettings}
-                    setSecuritySettings={setSecuritySettings}
-                    appSettings={appSettings}
-                    setAppSettings={setAppSettings}
-                    darkMode={darkMode}
-                    toggleTheme={toggleTheme}
-                  />
-                )}
-              </motion.div>
-            </AnimatePresence>
-          </main>
-
-          {/* Bottom Navigation - Mobile Responsive View */}
-          <nav className="fixed bottom-0 left-0 right-0 bg-white border-t border-[#E5E7EB] flex justify-around items-center py-2.5 sm:hidden z-50 rounded-t-2xl shadow-lg">
-            {[
-              { id: 'dashboard', label: 'Home', icon: Home },
-              { id: 'history', label: 'History', icon: History },
-              { id: 'send', label: 'Action', icon: Plus, isFab: true },
-              { id: 'cards', label: 'Cards', icon: CreditCardIcon },
-              { id: 'profile', label: 'Profile', icon: User }
-            ].map(item => {
-              if (item.isFab) {
+            <nav className="space-y-1.5">
+              {[
+                { id: 'dashboard', label: 'Dashboard', icon: Home },
+                { id: 'send', label: 'Send Money', icon: Send },
+                { id: 'bills', label: 'Pay Bills & Recharge', icon: FileText },
+                { id: 'history', label: 'History', icon: History },
+                { id: 'cards', label: 'Cards Wallet', icon: CreditCard },
+                { id: 'qr', label: 'QR Payments', icon: QrCode },
+                { id: 'profile', label: 'Profile', icon: User }
+              ].map(item => {
+                const Icon = item.icon;
+                const isActive = currentTab === item.id;
                 return (
                   <button
                     key={item.id}
-                    onClick={() => setShowChargeModal(true)}
-                    className="flex flex-col items-center relative -top-4 shrink-0"
+                    onClick={() => setCurrentTab(item.id)}
+                    className={`w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-xs font-bold transition-all ${
+                      isActive 
+                        ? 'bg-[#1A1A1A] text-white shadow-sm' 
+                        : 'text-[#6B7280] hover:bg-[#F3F4F6] hover:text-[#1A1A1A]'
+                    }`}
                   >
-                    <div className="w-12 h-12 rounded-full bg-[#1A1A1A] hover:bg-neutral-800 text-white flex items-center justify-center shadow-md border-4 border-[#F7F6F3] active:scale-95 transition-all">
-                      <Plus className="w-6 h-6" />
-                    </div>
+                    <Icon className="w-4 h-4" />
+                    {item.label}
                   </button>
                 );
-              }
-              const Icon = item.icon;
-              const isActive = currentTab === item.id;
+              })}
+            </nav>
+          </div>
+
+          <div className="space-y-3 pt-4 border-t border-[#E5E7EB]">
+            <div className="flex justify-between items-center">
+              <button
+                onClick={toggleTheme}
+                className="p-2.5 rounded-xl bg-white border border-[#E5E7EB] text-[#6B7280] hover:text-[#1A1A1A] shadow-sm transition-all"
+              >
+                {darkMode ? <Sun className="w-4 h-4 text-amber-500" /> : <Moon className="w-4 h-4 text-[#1A1A1A]" />}
+              </button>
+              <button
+                onClick={handleLogout}
+                className="text-xs font-bold text-[#E87A71] hover:underline"
+              >
+                Log Out
+              </button>
+            </div>
+          </div>
+        </aside>
+
+        {/* Main Workspace Body */}
+        <main className="p-4 sm:p-6 lg:p-8 max-w-[1250px] mx-auto w-full pb-28 sm:pb-8">
+          {/* Header toolbar */}
+          <header className="flex justify-between items-center mb-6">
+            <div>
+              <h1 className="text-xl md:text-2xl font-bold text-[#1A1A1A] tracking-tight flex items-center gap-2">
+                SimplePay Wallet
+                {loading && <RefreshCw className="w-4 h-4 text-[#6B7280] animate-spin" />}
+              </h1>
+              <p className="text-xs md:text-sm text-[#6B7280] font-medium mt-0.5">
+                Welcome back, <strong className="text-[#1A1A1A] font-semibold">{profile.full_name || user?.full_name || 'Prateek Singh'}</strong>
+              </p>
+            </div>
+
+            <div className="flex items-center gap-2 md:gap-3">
+              <button
+                onClick={refreshData}
+                className="p-2.5 rounded-xl bg-white border border-[#E5E7EB] hover:bg-gray-50 transition-all text-[#6B7280] shadow-sm"
+                title="Refresh Dashboard"
+              >
+                <RefreshCw className="w-4 h-4" />
+              </button>
+
+              {/* Notification Bell */}
+              <div className="relative">
+                <button
+                  onClick={() => setShowNotifications(!showNotifications)}
+                  className="p-2.5 rounded-xl bg-white border border-[#E5E7EB] hover:bg-gray-50 transition-all text-[#6B7280] shadow-sm relative"
+                  title="Notifications"
+                >
+                  <Bell className="w-4 h-4 text-[#1A1A1A]" />
+                  {notifications.some(n => !n.read) && (
+                    <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-[#E87A71] rounded-full" />
+                  )}
+                </button>
+
+                <AnimatePresence>
+                  {showNotifications && (
+                    <motion.div
+                      initial={{ opacity: 0, y: 10, scale: 0.95 }}
+                      animate={{ opacity: 1, y: 0, scale: 1 }}
+                      exit={{ opacity: 0, y: 10, scale: 0.95 }}
+                      className="absolute right-0 mt-2 w-72 bg-white border border-[#E5E7EB] rounded-2xl shadow-xl z-[110] p-4 space-y-3 max-h-96 overflow-y-auto"
+                    >
+                      <div className="flex justify-between items-center border-b border-[#E5E7EB] pb-2">
+                        <span className="text-[10px] font-bold uppercase tracking-wider text-[#6B7280]">Notifications</span>
+                        <button
+                          onClick={() => setNotifications(prev => prev.map(n => ({ ...n, read: true })))}
+                          className="text-[10px] font-bold text-[#1A1A1A] hover:underline"
+                        >
+                          Mark all read
+                        </button>
+                      </div>
+                      {notifications.length === 0 ? (
+                        <p className="text-xs text-[#6B7280] text-center py-4">No new notifications</p>
+                      ) : (
+                        <div className="space-y-2.5">
+                          {notifications.map(n => (
+                            <div key={n.id} className={`p-2.5 rounded-xl text-xs transition-colors ${n.read ? 'opacity-65' : 'bg-[#F7F6F3] font-medium border-l-2 border-[#1A1A1A]'}`}>
+                              <div className="flex justify-between items-start gap-1">
+                                <span className="text-[#1A1A1A] font-semibold">{n.title}</span>
+                                <span className="text-[8px] text-[#6B7280] font-normal">{n.time}</span>
+                              </div>
+                              <p className="text-[10px] text-[#6B7280] mt-0.5">{n.msg}</p>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+            </div>
+          </header>
+
+          {/* Tab views layout with animation */}
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={currentTab}
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -10 }}
+              transition={{ duration: 0.15 }}
+            >
+              {currentTab === 'dashboard' && (
+                <DashboardView
+                  stats={stats}
+                  payments={payments}
+                  profile={profile}
+                  setCurrentTab={setCurrentTab}
+                  setSelectedReceipt={setSelectedReceipt}
+                  triggerSeed={async () => {
+                    setLoading(true);
+                    await fetch('/api/proxy/seed', {
+                      method: 'POST',
+                      headers: { 'Authorization': `Bearer ${token}` }
+                    });
+                    await refreshData();
+                  }}
+                  walletBalance={walletBalance}
+                  setWalletBalance={setWalletBalance}
+                  linkedBanks={linkedBanks}
+                  addTransaction={addTransaction}
+                  setNotifications={setNotifications}
+                  coupons={coupons}
+                  showSummaryGauge={true}
+                />
+              )}
+              
+              {currentTab === 'send' && (
+                <SendMoneyView
+                  token={token}
+                  profile={profile}
+                  onSuccess={() => {
+                    setCurrentTab('dashboard');
+                    refreshData();
+                  }}
+                  favorites={favorites}
+                  setFavorites={setFavorites}
+                  contacts={contacts}
+                  setContacts={setContacts}
+                  pendingRequests={pendingRequests}
+                  setPendingRequests={setPendingRequests}
+                  walletBalance={walletBalance}
+                  setWalletBalance={setWalletBalance}
+                  addTransaction={addTransaction}
+                  setNotifications={setNotifications}
+                  appSettings={appSettings}
+                />
+              )}
+
+              {currentTab === 'bills' && (
+                <BillsView
+                  walletBalance={walletBalance}
+                  setWalletBalance={setWalletBalance}
+                  addTransaction={addTransaction}
+                  setNotifications={setNotifications}
+                />
+              )}
+
+              {currentTab === 'history' && (
+                <HistoryView
+                  token={token}
+                  payments={payments}
+                  setSelectedReceipt={setSelectedReceipt}
+                  refreshData={refreshData}
+                />
+              )}
+
+              {currentTab === 'cards' && (
+                <CardsView
+                  token={token}
+                  cards={cards}
+                  profile={profile}
+                  refreshData={refreshData}
+                  linkedBanks={linkedBanks}
+                  setLinkedBanks={setLinkedBanks}
+                  setNotifications={setNotifications}
+                />
+              )}
+
+              {currentTab === 'qr' && (
+                <QrView
+                  profile={profile}
+                  onScanSuccess={(payload) => {
+                    setCurrentTab('dashboard');
+                    setShowChargeModal(true);
+                    setTimeout(() => {
+                      document.getElementById('charge_customer').value = payload.merchant_name || '';
+                      document.getElementById('charge_amount').value = payload.amount || '0';
+                      document.getElementById('charge_desc').value = `[QR Scan] ${payload.description || ''}`;
+                    }, 100);
+                  }}
+                />
+              )}
+
+              {currentTab === 'profile' && (
+                <ProfileView
+                  token={token}
+                  profile={profile}
+                  refreshData={refreshData}
+                  securitySettings={securitySettings}
+                  setSecuritySettings={setSecuritySettings}
+                  appSettings={appSettings}
+                  setAppSettings={setAppSettings}
+                  darkMode={darkMode}
+                  toggleTheme={toggleTheme}
+                />
+              )}
+            </motion.div>
+          </AnimatePresence>
+        </main>
+
+        {/* Bottom Navigation - Mobile View */}
+        <nav className="fixed bottom-0 left-0 right-0 bg-white border-t border-[#E5E7EB] flex justify-around items-center py-2.5 sm:hidden z-50 rounded-t-2xl shadow-lg">
+          {[
+            { id: 'dashboard', label: 'Home', icon: Home },
+            { id: 'history', label: 'History', icon: History },
+            { id: 'send', label: 'Action', icon: Plus, isFab: true },
+            { id: 'cards', label: 'Cards', icon: CreditCard },
+            { id: 'profile', label: 'Profile', icon: User }
+          ].map(item => {
+            if (item.isFab) {
               return (
                 <button
                   key={item.id}
-                  onClick={() => setCurrentTab(item.id)}
-                  className={`flex flex-col items-center gap-0.5 text-[10px] font-medium transition-colors ${
-                    isActive ? 'text-[#1A1A1A]' : 'text-[#9CA3AF]'
-                  }`}
+                  onClick={() => setShowChargeModal(true)}
+                  className="flex flex-col items-center relative -top-4 shrink-0"
                 >
-                  <Icon className={`w-5 h-5 ${isActive ? 'text-[#1A1A1A]' : 'text-[#9CA3AF]'}`} />
-                  {item.label}
+                  <div className="w-12 h-12 rounded-full bg-[#1A1A1A] hover:bg-neutral-800 text-white flex items-center justify-center shadow-md border-4 border-[#F7F6F3] active:scale-95 transition-all">
+                    <Plus className="w-6 h-6" />
+                  </div>
                 </button>
               );
-            })}
-          </nav>
-        </div>
-      )}
+            }
+            const Icon = item.icon;
+            const isActive = currentTab === item.id;
+            return (
+              <button
+                key={item.id}
+                onClick={() => setCurrentTab(item.id)}
+                className={`flex flex-col items-center gap-0.5 text-[10px] font-medium transition-colors ${
+                  isActive ? 'text-[#1A1A1A]' : 'text-[#9CA3AF]'
+                }`}
+              >
+                <Icon className={`w-5 h-5 ${isActive ? 'text-[#1A1A1A]' : 'text-[#9CA3AF]'}`} />
+                {item.label}
+              </button>
+            );
+          })}
+        </nav>
+      </div>
 
       {/* Modal: Process Payment */}
       <AnimatePresence>
