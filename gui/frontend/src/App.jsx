@@ -1295,35 +1295,7 @@ function StackedCardsGraphic() {
   );
 }
 
-// Summary Net Balance Half-Doughnut Gauge Chart
-function SummaryGaugeChart({ netBalance = "25,049.20" }) {
-  return (
-    <div className="relative flex flex-col items-center justify-center w-32 h-20 shrink-0">
-      <svg className="w-28 h-16 overflow-visible" viewBox="0 0 100 55">
-        {/* Background Arc (Expense - Tan #EAD8B7) */}
-        <path
-          d="M 10 50 A 40 40 0 0 1 90 50"
-          fill="none"
-          stroke="#EAD8B7"
-          strokeWidth="9"
-          strokeLinecap="round"
-        />
-        {/* Soft Green Arc (Income - #2DB99D) */}
-        <path
-          d="M 10 50 A 40 40 0 0 1 70 16"
-          fill="none"
-          stroke="#2DB99D"
-          strokeWidth="9"
-          strokeLinecap="round"
-        />
-      </svg>
-      <div className="absolute top-5 text-center">
-        <div className="text-[9px] font-medium text-[#6B7280]">Net Balance</div>
-        <div className="text-xs font-bold text-[#1A1A1A]">₹{netBalance}</div>
-      </div>
-    </div>
-  );
-}
+
 
 // --- SUB-VIEWS ---
 
@@ -1467,34 +1439,7 @@ function DashboardView({
         </div>
       </div>
 
-      {/* 3. Summary Section (Income & Expense + Half Doughnut Gauge) */}
-      {showSummaryGauge && (
-        <div className="bg-white border border-[#E5E7EB] rounded-[16px] p-4 shadow-sm space-y-3">
-          <div className="flex justify-between items-center">
-            <h3 className="text-xs font-bold text-[#1A1A1A]">Summary</h3>
-            <div className="flex items-center gap-1 text-[10px] font-semibold text-[#6B7280] bg-[#F7F6F3] border border-[#E5E7EB] px-2.5 py-1 rounded-lg">
-              <span>This Month</span>
-              <ChevronRight className="w-3 h-3 rotate-90" />
-            </div>
-          </div>
 
-          <div className="flex justify-between items-center pt-1">
-            <div className="space-y-2.5">
-              <div>
-                <div className="text-[10px] font-medium text-[#6B7280]">Income</div>
-                <div className="text-sm font-bold text-[#2DB99D]">+ ₹37,500.00</div>
-              </div>
-              <div>
-                <div className="text-[10px] font-medium text-[#6B7280]">Expense</div>
-                <div className="text-sm font-bold text-[#1A1A1A]">- ₹12,450.80</div>
-              </div>
-            </div>
-
-            {/* Gauge Arc Component */}
-            <SummaryGaugeChart netBalance="25,049.20" />
-          </div>
-        </div>
-      )}
 
       {/* 4. Recent Transactions Section */}
       <div>
