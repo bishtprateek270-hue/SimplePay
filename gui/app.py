@@ -54,6 +54,18 @@ def call_backend(endpoint, method="GET", json_data=None, params=None, headers=No
 def index():
     return send_from_directory(os.path.join(app.static_folder, 'dist'), 'index.html')
 
+@app.route('/favicon.ico')
+@app.route('/favicon.svg')
+@app.route('/favicon.png')
+@app.route('/favicon-32x32.png')
+@app.route('/apple-touch-icon.png')
+def favicon():
+    filename = request.path.lstrip('/')
+    dist_dir = os.path.join(app.static_folder, 'dist')
+    if os.path.exists(os.path.join(dist_dir, filename)):
+        return send_from_directory(dist_dir, filename)
+    return send_from_directory(app.static_folder, filename)
+
 # Healthcheck endpoint for Docker Compose
 @app.route('/health')
 @app.route('/_stcore/health')
