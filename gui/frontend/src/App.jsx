@@ -689,12 +689,12 @@ export default function App() {
 
             <div>
               <div className="flex justify-between items-center mb-2">
-                <label className="block text-xs font-bold text-slate-400 uppercase tracking-wider">Password</label>
+                <label className="block text-xs font-bold text-[#6B7280] uppercase tracking-wider">Password</label>
                 {authView === 'login' && (
                   <button
                     type="button"
                     onClick={() => alert("Please contact administrator at support@simplepay.io to reset your password.")}
-                    className="text-xs font-bold text-indigo-500 dark:text-indigo-400 hover:underline hover:scale-[1.01] active:scale-[0.99] transition-all"
+                    className="text-xs font-semibold text-[#171717] hover:underline transition-all"
                   >
                     Forgot Password?
                   </button>
@@ -703,7 +703,7 @@ export default function App() {
               <div className="relative">
                 <input
                   type={showAuthPassword ? 'text' : 'password'}
-                  className="w-full bg-slate-100/50 dark:bg-slate-800/40 border border-slate-200/50 dark:border-slate-800 rounded-2xl pl-4 pr-12 py-3 text-sm focus:outline-none focus:border-indigo-500 dark:text-white"
+                  className="w-full bg-[#F7F6F3] border border-[#E5E7EB] rounded-lg pl-4 pr-12 py-2.5 text-xs focus:outline-none focus:border-[#171717] text-[#171717]"
                   placeholder="••••••••"
                   value={authPassword}
                   onChange={e => setAuthPassword(e.target.value)}
@@ -712,7 +712,7 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => setShowAuthPassword(!showAuthPassword)}
-                  className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+                  className="absolute right-4 top-1/2 -translate-y-1/2 text-[#9CA3AF] hover:text-[#171717]"
                 >
                   {showAuthPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
@@ -722,8 +722,8 @@ export default function App() {
             <button
               type="submit"
               disabled={authView === 'login' && lockoutCooldown > 0}
-              className={`w-full py-3 bg-gradient-to-tr from-indigo-600 to-pink-600 text-white font-semibold rounded-2xl shadow-lg hover:shadow-glow-primary hover:scale-[1.01] active:scale-[0.99] transition-all text-sm mt-6 ${
-                authView === 'login' && lockoutCooldown > 0 ? 'opacity-50 cursor-not-allowed' : ''
+              className={`w-full py-2.5 bg-[#171717] hover:bg-neutral-800 disabled:bg-[#F0F0EE] disabled:text-[#A0A0A0] text-white font-semibold rounded-lg shadow-sm text-xs mt-6 transition-all ${
+                authView === 'login' && lockoutCooldown > 0 ? 'cursor-not-allowed' : ''
               }`}
             >
               {authView === 'login' 
@@ -732,11 +732,11 @@ export default function App() {
             </button>
           </form>
 
-          <div className="text-center mt-6 text-sm text-slate-500 dark:text-slate-400">
+          <div className="text-center mt-6 text-xs text-[#6B7280]">
             {authView === 'login' ? (
-              <>Don't have an account? <button onClick={() => setAuthView('register')} className="text-blue-500 font-semibold hover:underline">Register</button></>
+              <>Don't have an account? <button onClick={() => setAuthView('register')} className="text-[#171717] font-semibold hover:underline">Register</button></>
             ) : (
-              <>Already have an account? <button onClick={() => setAuthView('login')} className="text-blue-500 font-semibold hover:underline">Sign In</button></>
+              <>Already have an account? <button onClick={() => setAuthView('login')} className="text-[#171717] font-semibold hover:underline">Sign In</button></>
             )}
           </div>
         </div>
@@ -753,7 +753,7 @@ export default function App() {
         <div className="flex items-center gap-2">
           <button
             onClick={() => setShowChargeModal(true)}
-            className="px-3.5 py-1.5 bg-[#1A1A1A] hover:bg-neutral-800 text-white font-semibold text-xs rounded-full shadow-sm flex items-center gap-1.5 transition-all"
+            className="px-3.5 py-1.5 bg-[#171717] hover:bg-neutral-800 text-white font-semibold text-xs rounded-lg shadow-sm flex items-center gap-1.5 transition-all"
           >
             <Plus className="w-3.5 h-3.5" /> Process Charge
           </button>
@@ -785,10 +785,10 @@ export default function App() {
                   <button
                     key={item.id}
                     onClick={() => setCurrentTab(item.id)}
-                    className={`w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-xs font-bold transition-all ${
+                    className={`w-full flex items-center gap-3 px-4 py-2.5 rounded-lg text-xs font-semibold transition-all ${
                       isActive 
-                        ? 'bg-[#1A1A1A] text-white shadow-sm' 
-                        : 'text-[#6B7280] hover:bg-[#F3F4F6] hover:text-[#1A1A1A]'
+                        ? 'bg-[#171717] text-white shadow-sm' 
+                        : 'text-[#6B7280] hover:bg-[#F7F6F3] hover:text-[#171717]'
                     }`}
                   >
                     <Icon className="w-4 h-4" />
@@ -802,7 +802,7 @@ export default function App() {
           <div className="pt-4 border-t border-[#E5E7EB]">
             <button
               onClick={handleLogout}
-              className="w-full text-left text-xs font-bold text-[#E87A71] hover:underline"
+              className="w-full text-left text-xs font-semibold text-[#C94A4A] hover:underline"
             >
               Log Out
             </button>
@@ -1087,8 +1087,8 @@ export default function App() {
                 </div>
 
                 <div className="p-6 bg-[#F7F6F3] border-t border-[#E5E7EB] flex justify-end gap-3">
-                  <button type="button" onClick={() => setShowChargeModal(false)} className="px-4 py-2 text-xs font-semibold text-[#6B7280] hover:text-[#1A1A1A]">Cancel</button>
-                  <button type="submit" className="px-5 py-2.5 bg-[#1A1A1A] hover:bg-neutral-800 text-white text-xs font-semibold rounded-full shadow-sm">Authorize Charge</button>
+                  <button type="button" onClick={() => setShowChargeModal(false)} className="px-4 py-2 text-xs font-semibold text-[#171717] bg-white border border-[#D9D9D9] hover:bg-[#F7F6F3] rounded-lg">Cancel</button>
+                  <button type="submit" className="px-5 py-2.5 bg-[#171717] hover:bg-neutral-800 text-white text-xs font-semibold rounded-lg shadow-sm">Authorize Charge</button>
                 </div>
               </form>
             </motion.div>
@@ -1107,18 +1107,18 @@ export default function App() {
               className="w-full max-w-md bg-white rounded-[20px] overflow-hidden border border-[#E5E7EB] shadow-2xl p-6 space-y-6 relative"
             >
               <div className="text-center space-y-2">
-                <div className="w-12 h-12 bg-[#1A1A1A] rounded-full flex items-center justify-center mx-auto text-white shadow-sm">
+                <div className="w-12 h-12 bg-[#171717] rounded-full flex items-center justify-center mx-auto text-white shadow-sm">
                   <Shield className="w-6 h-6" />
                 </div>
-                <h3 className="text-lg font-bold text-[#1A1A1A]">Authorize Charge OTP</h3>
+                <h3 className="text-lg font-bold text-[#171717]">Authorize Charge OTP</h3>
                 <p className="text-xs text-[#6B7280]">
                   Enter the 4-digit security code to confirm transaction authorization.
                 </p>
               </div>
 
               <div className="p-3 bg-[#F7F6F3] border border-[#E5E7EB] rounded-xl flex items-center gap-3">
-                <Bell className="w-4 h-4 text-[#1A1A1A] shrink-0" />
-                <div className="text-xs font-medium text-[#1A1A1A]">
+                <Bell className="w-4 h-4 text-[#171717] shrink-0" />
+                <div className="text-xs font-medium text-[#171717]">
                   {chargeResendNotice}
                 </div>
               </div>
@@ -1129,7 +1129,7 @@ export default function App() {
                     type="text"
                     maxLength={4}
                     autoFocus
-                    className="w-full bg-[#F7F6F3] border border-[#E5E7EB] rounded-xl px-4 py-3 text-center text-2xl font-bold tracking-[0.6em] text-[#1A1A1A] focus:outline-none focus:border-[#1A1A1A]"
+                    className="w-full bg-[#F7F6F3] border border-[#E5E7EB] rounded-xl px-4 py-3 text-center text-2xl font-bold tracking-[0.6em] text-[#171717] focus:outline-none focus:border-[#171717]"
                     placeholder="••••"
                     value={enteredChargeOtp}
                     onChange={e => setEnteredChargeOtp(e.target.value.replace(/\D/g, '').slice(0, 4))}
@@ -1138,7 +1138,7 @@ export default function App() {
                 </div>
 
                 {chargeOtpError && (
-                  <div className="p-3 bg-red-50 border border-red-200 text-[#E87A71] rounded-xl text-xs text-center font-medium">
+                  <div className="p-3 bg-red-50 border border-red-200 text-[#C94A4A] rounded-xl text-xs text-center font-medium">
                     {chargeOtpError}
                   </div>
                 )}
@@ -1151,14 +1151,14 @@ export default function App() {
                       setEnteredChargeOtp('');
                       setChargeOtpError('');
                     }}
-                    className="py-2.5 bg-[#F7F6F3] text-[#1A1A1A] font-semibold text-xs rounded-full border border-[#E5E7EB]"
+                    className="py-2.5 bg-white text-[#171717] font-semibold text-xs rounded-lg border border-[#D9D9D9] hover:bg-[#F7F6F3] transition-all"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
                     disabled={loading || enteredChargeOtp.length !== 4}
-                    className="py-2.5 bg-[#1A1A1A] hover:bg-neutral-800 disabled:opacity-50 text-white font-semibold text-xs rounded-full shadow-sm"
+                    className="py-2.5 bg-[#171717] hover:bg-neutral-800 disabled:bg-[#F0F0EE] disabled:text-[#A0A0A0] text-white font-semibold text-xs rounded-lg shadow-sm transition-all"
                   >
                     {loading ? <RefreshCw className="w-4 h-4 animate-spin mx-auto" /> : 'Authorize & Charge'}
                   </button>
@@ -1181,19 +1181,19 @@ export default function App() {
             >
               <div className="text-center space-y-1">
                 <div className="text-xs text-[#6B7280] font-medium uppercase tracking-wider">Transaction Receipt</div>
-                <div className="text-2xl font-bold text-[#1A1A1A]">{formatCurrency(selectedReceipt.amount, selectedReceipt.currency)}</div>
+                <div className="text-2xl font-bold text-[#171717]">{formatCurrency(selectedReceipt.amount, selectedReceipt.currency)}</div>
                 <div className="text-xs text-[#6B7280] font-medium">{selectedReceipt.customer_name}</div>
               </div>
 
               <div className="space-y-2 pt-3 border-t border-[#E5E7EB]">
                 <div className="flex justify-between items-center text-xs">
                   <span className="text-[#6B7280]">Transaction ID</span>
-                  <span className="font-mono font-medium text-[#1A1A1A]">{selectedReceipt.transaction_id}</span>
+                  <span className="font-mono font-medium text-[#171717]">{selectedReceipt.transaction_id}</span>
                 </div>
                 <div className="flex justify-between items-center text-xs">
                   <span className="text-[#6B7280]">Status</span>
                   <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
-                    selectedReceipt.status === 'SUCCESS' ? 'bg-[#2DB99D]/10 text-[#2DB99D]' : 'bg-[#E87A71]/10 text-[#E87A71]'
+                    selectedReceipt.status === 'SUCCESS' ? 'bg-[#2DB99D]/10 text-[#2DB99D]' : 'bg-[#C94A4A]/10 text-[#C94A4A]'
                   }`}>{selectedReceipt.status}</span>
                 </div>
               </div>
@@ -1201,7 +1201,7 @@ export default function App() {
               <div className="pt-4 border-t border-[#E5E7EB] flex justify-center">
                 <button
                   onClick={() => setSelectedReceipt(null)}
-                  className="w-full py-2.5 bg-[#1A1A1A] hover:bg-neutral-800 text-white font-semibold rounded-full text-xs shadow-sm"
+                  className="w-full py-2.5 bg-[#171717] hover:bg-neutral-800 text-white font-semibold rounded-lg text-xs shadow-sm"
                 >
                   Close Receipt
                 </button>
@@ -1366,17 +1366,17 @@ function DashboardView({
         <div className="flex items-center gap-3 mt-4 pt-2">
           <button
             onClick={() => setShowAddModal(true)}
-            className="flex-1 bg-[#1A1A1A] hover:bg-neutral-800 text-white font-semibold text-xs py-2.5 px-4 rounded-full flex items-center justify-center gap-1.5 shadow-sm transition-all active:scale-95"
+            className="flex-1 bg-[#171717] hover:bg-neutral-800 text-white font-semibold text-xs py-2.5 px-4 rounded-lg flex items-center justify-center gap-1.5 shadow-sm transition-all active:scale-[0.99]"
           >
             <span>Add Money</span>
             <Plus className="w-3.5 h-3.5" />
           </button>
           <button
             onClick={() => setCurrentTab('send')}
-            className="flex-1 bg-white hover:bg-gray-50 text-[#1A1A1A] border border-[#E5E7EB] font-semibold text-xs py-2.5 px-4 rounded-full flex items-center justify-center gap-1.5 shadow-sm transition-all active:scale-95"
+            className="flex-1 bg-white hover:bg-[#F7F6F3] text-[#171717] border border-[#D9D9D9] font-semibold text-xs py-2.5 px-4 rounded-lg flex items-center justify-center gap-1.5 shadow-sm transition-all active:scale-[0.99]"
           >
             <span>Send Money</span>
-            <Send className="w-3.5 h-3.5 text-[#1A1A1A]" />
+            <Send className="w-3.5 h-3.5 text-[#171717]" />
           </button>
         </div>
       </div>
@@ -1514,8 +1514,8 @@ function DashboardView({
                 </div>
 
                 <div className="flex gap-3 justify-end pt-3 border-t border-[#E5E7EB]">
-                  <button type="button" onClick={() => setShowAddModal(false)} className="px-4 py-2 text-xs font-semibold text-[#6B7280]">Cancel</button>
-                  <button type="submit" className="px-5 py-2 bg-[#1A1A1A] hover:bg-neutral-800 text-white text-xs font-semibold rounded-full shadow-sm">Confirm</button>
+                  <button type="button" onClick={() => setShowAddModal(false)} className="px-4 py-2 text-xs font-semibold text-[#171717] bg-white border border-[#D9D9D9] hover:bg-[#F7F6F3] rounded-lg">Cancel</button>
+                  <button type="submit" className="px-5 py-2 bg-[#171717] hover:bg-neutral-800 text-white text-xs font-semibold rounded-lg shadow-sm">Confirm</button>
                 </div>
               </form>
             </motion.div>
@@ -1733,16 +1733,16 @@ function SendMoneyView({
   return (
     <div className="space-y-6">
       {/* Segmented Mode Control */}
-      <div className="bg-slate-100 dark:bg-slate-800/80 border border-slate-200/40 dark:border-white/5 p-1 rounded-full flex max-w-sm">
+      <div className="bg-[#F7F6F3] border border-[#E5E7EB] p-1 rounded-lg flex max-w-sm">
         <button
           onClick={() => setMode('send')}
-          className={`flex-1 py-2 text-xs font-bold rounded-full transition-all ${mode === 'send' ? 'bg-slate-950 dark:bg-slate-100 text-white dark:text-slate-900 shadow-sm' : 'text-slate-500 dark:text-slate-400 hover:text-foreground'}`}
+          className={`flex-1 py-2 text-xs font-semibold rounded-lg transition-all ${mode === 'send' ? 'bg-[#171717] text-white shadow-sm' : 'text-[#6B7280] hover:text-[#171717]'}`}
         >
           Send Money
         </button>
         <button
           onClick={() => setMode('request')}
-          className={`flex-1 py-2 text-xs font-bold rounded-full transition-all ${mode === 'request' ? 'bg-slate-950 dark:bg-slate-100 text-white dark:text-slate-900 shadow-sm' : 'text-slate-500 dark:text-slate-400 hover:text-foreground'}`}
+          className={`flex-1 py-2 text-xs font-semibold rounded-lg transition-all ${mode === 'request' ? 'bg-[#171717] text-white shadow-sm' : 'text-[#6B7280] hover:text-[#171717]'}`}
         >
           Request Money
         </button>
@@ -1752,12 +1752,12 @@ function SendMoneyView({
         {/* Left Side: Form */}
         <div className="lg:col-span-2 soft-card rounded-[24px] p-6 md:p-8 space-y-6">
           <div className="flex justify-between items-center">
-            <h3 className="text-base font-extrabold tracking-tight text-slate-900 dark:text-white">
+            <h3 className="text-base font-extrabold tracking-tight text-[#171717]">
               {mode === 'send' ? 'Send Instant Transfer' : 'Inbound Payment Request'}
             </h3>
             <button
               onClick={() => setShowAddBeneficiary(!showAddBeneficiary)}
-              className="px-3.5 py-1.5 bg-blue-500/10 hover:bg-blue-500/20 text-blue-600 dark:text-blue-400 font-bold rounded-full text-xs transition-all"
+              className="px-3.5 py-1.5 bg-white border border-[#D9D9D9] hover:bg-[#F7F6F3] text-[#171717] font-semibold rounded-lg text-xs transition-all"
             >
               {showAddBeneficiary ? 'Close Form' : '+ New Beneficiary'}
             </button>
@@ -1771,14 +1771,14 @@ function SendMoneyView({
                 animate={{ height: 'auto', opacity: 1 }}
                 exit={{ height: 0, opacity: 0 }}
                 onSubmit={handleAddBeneficiary}
-                className="p-4 bg-secondary/30 border border-border rounded-2xl space-y-3 overflow-hidden"
+                className="p-4 bg-[#F7F6F3] border border-[#E5E7EB] rounded-xl space-y-3 overflow-hidden"
               >
-                <div className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Add Saved Contact</div>
+                <div className="text-[10px] font-bold text-[#6B7280] uppercase tracking-widest">Add Saved Contact</div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <input
                     type="text"
                     placeholder="Full Name"
-                    className="w-full bg-card border border-border rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-blue-500"
+                    className="w-full bg-white border border-[#E5E7EB] rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-[#171717]"
                     value={newBName}
                     onChange={e => setNewBName(e.target.value)}
                     required
@@ -1786,13 +1786,13 @@ function SendMoneyView({
                   <input
                     type="email"
                     placeholder="Email Address"
-                    className="w-full bg-card border border-border rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-blue-500"
+                    className="w-full bg-white border border-[#E5E7EB] rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-[#171717]"
                     value={newBEmail}
                     onChange={e => setNewBEmail(e.target.value)}
                     required
                   />
                 </div>
-                <button type="submit" className="px-4 py-2 bg-blue-600 text-white rounded-xl text-xs font-bold hover:bg-blue-700">
+                <button type="submit" className="px-4 py-2 bg-[#171717] hover:bg-neutral-800 text-white rounded-lg text-xs font-semibold">
                   Save Contact
                 </button>
               </motion.form>
@@ -1902,7 +1902,7 @@ function SendMoneyView({
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full lg:w-auto lg:px-8 py-3 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs rounded-full shadow-lg flex items-center justify-center gap-1.5 active:scale-95 transition-all lg:ml-auto mt-4"
+                className="w-full lg:w-auto lg:px-8 py-2.5 bg-[#171717] hover:bg-neutral-800 text-white font-semibold text-xs rounded-lg shadow-sm flex items-center justify-center gap-1.5 active:scale-[0.99] transition-all lg:ml-auto mt-4"
               >
                 {loading ? (
                   <RefreshCw className="w-4 h-4 animate-spin" />
@@ -1922,19 +1922,19 @@ function SendMoneyView({
 
         {/* Right Side: Requests Sidebar */}
         <div className="soft-card rounded-[24px] p-6 shadow-sm space-y-4">
-          <div className="text-xs font-bold text-slate-400 uppercase tracking-widest">Pending Requests</div>
+          <div className="text-xs font-bold text-[#6B7280] uppercase tracking-widest">Pending Requests</div>
           
           <div className="space-y-3">
             {pendingRequests.map(req => (
-              <div key={req.id} className="p-3.5 bg-secondary/35 border border-border rounded-2xl text-xs space-y-2">
+              <div key={req.id} className="p-3.5 bg-[#F7F6F3] border border-[#E5E7EB] rounded-2xl text-xs space-y-2">
                 <div className="flex justify-between items-start">
                   <div>
-                    <div className="font-bold text-slate-800 dark:text-slate-200">{req.name}</div>
-                    <div className="text-[9px] text-slate-400">{req.date}</div>
+                    <div className="font-semibold text-[#171717]">{req.name}</div>
+                    <div className="text-[9px] text-[#6B7280]">{req.date}</div>
                   </div>
-                  <div className="font-extrabold text-slate-900 dark:text-white">{formatCurrency(req.amount)}</div>
+                  <div className="font-bold text-[#171717]">{formatCurrency(req.amount)}</div>
                 </div>
-                {req.desc && <div className="text-[10px] text-slate-400 bg-card p-1.5 rounded border border-border">{req.desc}</div>}
+                {req.desc && <div className="text-[10px] text-[#6B7280] bg-white p-1.5 rounded border border-[#E5E7EB]">{req.desc}</div>}
                 
                 {/* Pay option for inbound request */}
                 <div className="flex gap-2 justify-end pt-1">
@@ -1946,7 +1946,7 @@ function SendMoneyView({
                         ...prev
                       ]);
                     }}
-                    className="px-2.5 py-1.5 text-[9px] font-bold text-rose-500 bg-rose-500/10 hover:bg-rose-500/20 rounded-lg"
+                    className="px-3 py-1.5 text-xs font-semibold text-white bg-[#C94A4A] hover:bg-[#b03d3d] rounded-lg"
                   >
                     Decline
                   </button>
@@ -1960,7 +1960,7 @@ function SendMoneyView({
                       // Delete item
                       setPendingRequests(prev => prev.filter(r => r.id !== req.id));
                     }}
-                    className="px-2.5 py-1.5 text-[9px] font-bold text-white bg-blue-600 hover:bg-blue-700 rounded-lg shadow-sm shadow-blue-600/10"
+                    className="px-3 py-1.5 text-xs font-semibold text-white bg-[#171717] hover:bg-neutral-800 rounded-lg shadow-sm"
                   >
                     Pay Request
                   </button>
@@ -2061,16 +2061,16 @@ function SendMoneyView({
                       setEnteredOtp('');
                       setOtpError('');
                     }}
-                    className="py-3 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 font-bold text-xs rounded-2xl transition-all"
+                    className="py-2.5 bg-white text-[#171717] font-semibold text-xs rounded-lg border border-[#D9D9D9] hover:bg-[#F7F6F3] transition-all"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
                     disabled={loading || enteredOtp.length !== 4}
-                    className="py-3 bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white font-bold text-xs rounded-2xl shadow-lg shadow-blue-500/20 transition-all flex items-center justify-center gap-1.5"
+                    className="py-2.5 bg-[#171717] hover:bg-neutral-800 disabled:bg-[#F0F0EE] disabled:text-[#A0A0A0] text-white font-semibold text-xs rounded-lg shadow-sm transition-all flex items-center justify-center gap-1.5"
                   >
-                    {loading ? <RefreshCw className="w-4 h-4 animate-spin" /> : 'Verify & Send 🚀'}
+                    {loading ? <RefreshCw className="w-4 h-4 animate-spin" /> : 'Verify & Send'}
                   </button>
                 </div>
               </form>
@@ -2111,15 +2111,15 @@ function HistoryView({ token, payments, setSelectedReceipt, refreshData }) {
         </div>
 
         {/* Dynamic Filters Pills Row */}
-        <div className="flex p-1 bg-white border border-[#E5E7EB] rounded-full w-full md:w-auto shadow-sm">
+        <div className="flex p-1 bg-white border border-[#E5E7EB] rounded-lg w-full md:w-auto shadow-sm">
           {['ALL', 'SUCCESS', 'FAILED', 'REFUNDED'].map(tab => (
             <button
               key={tab}
               onClick={() => setFilter(tab)}
-              className={`flex-1 md:flex-none px-4 py-1.5 rounded-full text-xs font-semibold transition-all shrink-0 ${
+              className={`flex-1 md:flex-none px-4 py-1.5 rounded-lg text-xs font-semibold transition-all shrink-0 ${
                 filter === tab 
-                  ? 'bg-[#1A1A1A] text-white shadow-sm' 
-                  : 'text-[#6B7280] hover:text-[#1A1A1A]'
+                  ? 'bg-[#171717] text-white shadow-sm' 
+                  : 'text-[#6B7280] hover:text-[#171717]'
               }`}
             >
               {tab}
@@ -2428,10 +2428,10 @@ function CardsView({
       {/* SECTION 1: CREDIT CARDS */}
       <div className="space-y-4">
         <div className="flex justify-between items-center">
-          <h3 className="font-extrabold text-sm tracking-wider uppercase text-slate-400 dark:text-slate-500">Stored Funding Cards</h3>
+          <h3 className="font-extrabold text-sm tracking-wider uppercase text-[#6B7280]">Stored Funding Cards</h3>
           <button
             onClick={() => setShowAddCard(true)}
-            className="flex items-center gap-1.5 px-3 py-1.5 bg-indigo-600/10 text-indigo-500 hover:bg-indigo-600 hover:text-white font-bold rounded-lg text-xs transition-all"
+            className="flex items-center gap-1.5 px-3.5 py-1.5 bg-white border border-[#D9D9D9] hover:bg-[#F7F6F3] text-[#171717] font-semibold rounded-lg text-xs transition-all"
           >
             <Plus className="w-3.5 h-3.5" /> Add Card
           </button>
@@ -2459,7 +2459,7 @@ function CardsView({
                 <div className="flex justify-between items-center px-1">
                   <div className="flex items-center gap-1.5">
                     {c.is_default ? (
-                      <span className="px-2.5 py-0.5 bg-emerald-500/10 text-emerald-500 border border-emerald-500/20 text-[9px] font-extrabold rounded-full uppercase tracking-wider">DEFAULT</span>
+                      <span className="px-2.5 py-0.5 bg-[#2DB99D]/10 text-[#2DB99D] border border-[#2DB99D]/20 text-[9px] font-bold rounded-md uppercase tracking-wider">DEFAULT</span>
                     ) : (
                       <button
                         onClick={async () => {
@@ -2469,7 +2469,7 @@ function CardsView({
                           });
                           refreshData();
                         }}
-                        className="text-[9px] font-extrabold text-blue-500 hover:text-blue-600 hover:underline"
+                        className="text-xs font-semibold text-[#171717] hover:underline"
                       >
                         Set Default
                       </button>
@@ -2484,7 +2484,7 @@ function CardsView({
                       });
                       refreshData();
                     }}
-                    className="text-rose-500 hover:bg-rose-500/10 p-1.5 rounded-full transition-all"
+                    className="text-[#C94A4A] hover:bg-[#C94A4A]/10 p-1.5 rounded-lg transition-all"
                     title="Remove Card"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
@@ -2508,10 +2508,10 @@ function CardsView({
       {/* SECTION 2: BANK ACCOUNTS */}
       <div className="space-y-4 pt-6 border-t border-border">
         <div className="flex justify-between items-center">
-          <h3 className="font-extrabold text-sm tracking-wider uppercase text-slate-400 dark:text-slate-500">Linked Bank Accounts</h3>
+          <h3 className="font-extrabold text-sm tracking-wider uppercase text-[#6B7280]">Linked Bank Accounts</h3>
           <button
             onClick={() => setShowAddBank(true)}
-            className="flex items-center gap-1.5 px-3 py-1.5 bg-indigo-600/10 text-indigo-500 hover:bg-indigo-600 hover:text-white font-bold rounded-lg text-xs transition-all"
+            className="flex items-center gap-1.5 px-3.5 py-1.5 bg-white border border-[#D9D9D9] hover:bg-[#F7F6F3] text-[#171717] font-semibold rounded-lg text-xs transition-all"
           >
             <Plus className="w-3.5 h-3.5" /> Link Bank Account
           </button>
@@ -2635,9 +2635,9 @@ function CardsView({
                   </div>
                 </div>
 
-                <div className="p-6 bg-secondary/30 border-t border-border flex justify-end gap-3">
-                  <button type="button" onClick={() => setShowAddCard(false)} className="px-4 py-2 text-xs font-bold text-slate-500 hover:text-slate-800">Cancel</button>
-                  <button type="submit" className="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-xl shadow-lg">Register Card</button>
+                <div className="p-6 bg-[#F7F6F3] border-t border-[#E5E7EB] flex justify-end gap-3">
+                  <button type="button" onClick={() => setShowAddCard(false)} className="px-4 py-2 text-xs font-semibold text-[#171717] bg-white border border-[#D9D9D9] hover:bg-[#F7F6F3] rounded-lg">Cancel</button>
+                  <button type="submit" className="px-5 py-2.5 bg-[#171717] hover:bg-neutral-800 text-white text-xs font-semibold rounded-lg shadow-sm">Register Card</button>
                 </div>
               </form>
             </motion.div>
@@ -2648,25 +2648,25 @@ function CardsView({
       {/* Modal Link Bank Account */}
       <AnimatePresence>
         {showAddBank && (
-          <div className="fixed inset-0 bg-slate-950/40 dark:bg-slate-950/60 backdrop-blur-md flex items-center justify-center px-4 py-8 z-[100]">
+          <div className="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center px-4 py-8 z-[100]">
             <motion.div
               initial={{ scale: 0.95, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.95, opacity: 0 }}
-              className="w-full max-w-md bg-card border border-border rounded-[32px] overflow-hidden shadow-2xl"
+              className="w-full max-w-md bg-white border border-[#E5E7EB] rounded-[24px] overflow-hidden shadow-2xl"
             >
-              <div className="p-6 border-b border-border flex justify-between items-center">
-                <h3 className="font-extrabold text-base tracking-tight">Link Bank Account</h3>
-                <button onClick={() => setShowAddBank(false)} className="text-slate-400 font-semibold hover:text-slate-600 text-lg">&times;</button>
+              <div className="p-6 border-b border-[#E5E7EB] flex justify-between items-center">
+                <h3 className="font-bold text-base text-[#171717]">Link Bank Account</h3>
+                <button onClick={() => setShowAddBank(false)} className="text-[#9CA3AF] font-semibold hover:text-[#171717] text-lg">&times;</button>
               </div>
 
               <form onSubmit={handleLinkBank}>
                 <div className="p-6 space-y-4">
                   <div className="grid grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-2">Select Bank</label>
+                      <label className="block text-xs font-bold text-[#6B7280] uppercase tracking-wider mb-2">Select Bank</label>
                       <select
-                        className="w-full bg-secondary/50 dark:bg-secondary/40 border border-border rounded-2xl px-4 py-3 text-sm focus:outline-none focus:border-indigo-500"
+                        className="w-full bg-[#F7F6F3] border border-[#E5E7EB] rounded-lg px-4 py-2.5 text-xs focus:outline-none focus:border-[#171717] text-[#171717]"
                         value={bankName}
                         onChange={e => setBankName(e.target.value)}
                       >
@@ -2693,9 +2693,9 @@ function CardsView({
                       </select>
                     </div>
                     <div>
-                      <label className="block text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-2">Account Type</label>
+                      <label className="block text-xs font-bold text-[#6B7280] uppercase tracking-wider mb-2">Account Type</label>
                       <select
-                        className="w-full bg-secondary/50 dark:bg-secondary/40 border border-border rounded-2xl px-4 py-3 text-sm focus:outline-none focus:border-indigo-500"
+                        className="w-full bg-[#F7F6F3] border border-[#E5E7EB] rounded-lg px-4 py-2.5 text-xs focus:outline-none focus:border-[#171717] text-[#171717]"
                         value={accType}
                         onChange={e => setAccType(e.target.value)}
                       >
@@ -2708,10 +2708,10 @@ function CardsView({
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-2">Routing Number / IFSC Code</label>
+                    <label className="block text-xs font-bold text-[#6B7280] uppercase tracking-wider mb-2">Routing Number / IFSC Code</label>
                     <input
                       type="text"
-                      className="w-full bg-secondary/50 dark:bg-secondary/40 border border-border rounded-2xl px-4 py-3 text-sm focus:outline-none focus:border-indigo-500 uppercase"
+                      className="w-full bg-[#F7F6F3] border border-[#E5E7EB] rounded-lg px-4 py-2.5 text-xs focus:outline-none focus:border-[#171717] text-[#171717] uppercase"
                       placeholder="e.g. SBIN0001234 or 121000248"
                       maxLength={11}
                       value={routingNum}
@@ -2721,10 +2721,10 @@ function CardsView({
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-2">Account Number</label>
+                    <label className="block text-xs font-bold text-[#6B7280] uppercase tracking-wider mb-2">Account Number</label>
                     <input
                       type="text"
-                      className="w-full bg-secondary/50 dark:bg-secondary/40 border border-border rounded-2xl px-4 py-3 text-sm focus:outline-none focus:border-indigo-500"
+                      className="w-full bg-[#F7F6F3] border border-[#E5E7EB] rounded-lg px-4 py-2.5 text-xs focus:outline-none focus:border-[#171717] text-[#171717]"
                       placeholder="1204958302"
                       value={accNum}
                       onChange={e => setAccNum(e.target.value)}
@@ -2733,9 +2733,9 @@ function CardsView({
                   </div>
                 </div>
 
-                <div className="p-6 bg-secondary/30 border-t border-border flex justify-end gap-3">
-                  <button type="button" onClick={() => setShowAddBank(false)} className="px-4 py-2 text-xs font-bold text-slate-500 hover:text-slate-800">Cancel</button>
-                  <button type="submit" className="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-xl shadow-lg">Link Account</button>
+                <div className="p-6 bg-[#F7F6F3] border-t border-[#E5E7EB] flex justify-end gap-3">
+                  <button type="button" onClick={() => setShowAddBank(false)} className="px-4 py-2 text-xs font-semibold text-[#171717] bg-white border border-[#D9D9D9] hover:bg-[#F7F6F3] rounded-lg">Cancel</button>
+                  <button type="submit" className="px-5 py-2.5 bg-[#171717] hover:bg-neutral-800 text-white text-xs font-semibold rounded-lg shadow-sm">Link Account</button>
                 </div>
               </form>
             </motion.div>
@@ -2901,16 +2901,16 @@ function BillsView({
 
   return (
     <div className="bg-card/45 border border-border glass rounded-[32px] p-6 md:p-8 shadow-xl max-w-2xl mx-auto space-y-6">
-      <div className="bg-secondary/40 border border-border p-1 rounded-2xl flex max-w-sm">
+      <div className="bg-[#F7F6F3] border border-[#E5E7EB] p-1 rounded-lg flex max-w-sm">
         <button
           onClick={() => setBillType('utility')}
-          className={`flex-1 py-2 text-xs font-bold rounded-xl transition-all ${billType === 'utility' ? 'bg-indigo-600 text-white shadow-md' : 'text-slate-500 hover:text-foreground'}`}
+          className={`flex-1 py-2 text-xs font-semibold rounded-lg transition-all ${billType === 'utility' ? 'bg-[#171717] text-white shadow-sm' : 'text-[#6B7280] hover:text-[#171717]'}`}
         >
           Pay Utility Bills
         </button>
         <button
           onClick={() => setBillType('mobile')}
-          className={`flex-1 py-2 text-xs font-bold rounded-xl transition-all ${billType === 'mobile' ? 'bg-indigo-600 text-white shadow-md' : 'text-slate-500 hover:text-foreground'}`}
+          className={`flex-1 py-2 text-xs font-semibold rounded-lg transition-all ${billType === 'mobile' ? 'bg-[#171717] text-white shadow-sm' : 'text-[#6B7280] hover:text-[#171717]'}`}
         >
           Mobile Recharge
         </button>
@@ -2918,15 +2918,15 @@ function BillsView({
 
       {billType === 'utility' ? (
         <form onSubmit={handleInitiateUtilityPay} className="space-y-4">
-          <h3 className="text-base font-extrabold tracking-tight text-slate-800 dark:text-white">Pay Utility Bills</h3>
+          <h3 className="text-base font-extrabold tracking-tight text-[#171717]">Pay Utility Bills</h3>
           
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-bold text-slate-400 uppercase mb-2">Utility Category</label>
+              <label className="block text-xs font-bold text-[#6B7280] uppercase mb-2">Utility Category</label>
               <select
                 value={utilityType}
                 onChange={e => setUtilityType(e.target.value)}
-                className="w-full bg-secondary/50 dark:bg-secondary/40 border border-border rounded-xl px-4 py-2.5 text-xs focus:outline-none"
+                className="w-full bg-[#F7F6F3] border border-[#E5E7EB] rounded-lg px-4 py-2.5 text-xs focus:outline-none text-[#171717]"
               >
                 <option value="Electricity">Electricity</option>
                 <option value="Water">Water</option>
@@ -2935,11 +2935,11 @@ function BillsView({
               </select>
             </div>
             <div>
-              <label className="block text-xs font-bold text-slate-400 uppercase mb-2">Biller Name</label>
+              <label className="block text-xs font-bold text-[#6B7280] uppercase mb-2">Biller Name</label>
               <input
                 type="text"
                 placeholder="e.g. Comcast, PG&E, City Water"
-                className="w-full bg-secondary/50 dark:bg-secondary/40 border border-border rounded-xl px-4 py-2.5 text-xs focus:outline-none text-foreground"
+                className="w-full bg-[#F7F6F3] border border-[#E5E7EB] rounded-lg px-4 py-2.5 text-xs focus:outline-none text-[#171717]"
                 value={biller}
                 onChange={e => setBiller(e.target.value)}
                 required
@@ -2949,23 +2949,23 @@ function BillsView({
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-bold text-slate-400 uppercase mb-2">Consumer / Account ID</label>
+              <label className="block text-xs font-bold text-[#6B7280] uppercase mb-2">Consumer / Account ID</label>
               <input
                 type="text"
                 placeholder="e.g. 1009849204"
-                className="w-full bg-secondary/50 dark:bg-secondary/40 border border-border rounded-xl px-4 py-2.5 text-xs focus:outline-none text-foreground"
+                className="w-full bg-[#F7F6F3] border border-[#E5E7EB] rounded-lg px-4 py-2.5 text-xs focus:outline-none text-[#171717]"
                 value={accountNum}
                 onChange={e => setAccountNum(e.target.value)}
                 required
               />
             </div>
             <div>
-              <label className="block text-xs font-bold text-slate-400 uppercase mb-2">Amount to Pay</label>
+              <label className="block text-xs font-bold text-[#6B7280] uppercase mb-2">Amount to Pay</label>
               <input
                 type="number"
                 step="0.01"
                 placeholder="0.00"
-                className="w-full bg-secondary/50 dark:bg-secondary/40 border border-border rounded-xl px-4 py-2.5 text-xs focus:outline-none text-foreground"
+                className="w-full bg-[#F7F6F3] border border-[#E5E7EB] rounded-lg px-4 py-2.5 text-xs focus:outline-none text-[#171717]"
                 value={amount}
                 onChange={e => setAmount(e.target.value)}
                 required
@@ -2974,33 +2974,33 @@ function BillsView({
           </div>
 
           <div className="pt-2">
-            <label className="block text-xs font-bold text-slate-400 uppercase mb-2">Have a Promo Coupon?</label>
+            <label className="block text-xs font-bold text-[#6B7280] uppercase mb-2">Have a Promo Coupon?</label>
             <div className="flex gap-2">
               <input
                 type="text"
                 placeholder="Enter promo code (e.g. CASHBACK10)"
-                className="flex-1 bg-secondary/50 dark:bg-secondary/40 border border-border rounded-xl px-4 py-2.5 text-xs focus:outline-none text-foreground"
+                className="flex-1 bg-[#F7F6F3] border border-[#E5E7EB] rounded-lg px-4 py-2.5 text-xs focus:outline-none text-[#171717]"
                 value={couponCode}
                 onChange={e => setCouponCode(e.target.value)}
               />
               <button
                 type="button"
                 onClick={handleApplyCoupon}
-                className="px-4 bg-secondary border border-border hover:bg-secondary/70 text-foreground rounded-xl text-xs font-bold transition-all"
+                className="px-4 bg-white border border-[#D9D9D9] hover:bg-[#F7F6F3] text-[#171717] rounded-lg text-xs font-semibold transition-all"
               >
                 Apply
               </button>
             </div>
             {discountPercent > 0 && (
-              <p className="text-[10px] text-emerald-500 font-bold mt-1">✓ Promo active: 10% Cashback applied!</p>
+              <p className="text-[10px] text-[#2DB99D] font-bold mt-1">✓ Promo active: 10% Cashback applied!</p>
             )}
           </div>
 
-          <div className="pt-4 border-t border-border flex justify-between items-center">
-            <span className="text-xs text-slate-400 font-medium">Wallet Balance: {formatCurrency(walletBalance)}</span>
+          <div className="pt-4 border-t border-[#E5E7EB] flex justify-between items-center">
+            <span className="text-xs text-[#6B7280] font-medium">Wallet Balance: {formatCurrency(walletBalance)}</span>
             <button
               type="submit"
-              className="px-6 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl text-xs shadow-lg active:scale-95 transition-all"
+              className="px-6 py-2.5 bg-[#171717] hover:bg-neutral-800 text-white font-semibold rounded-lg text-xs shadow-sm active:scale-[0.99] transition-all"
             >
               Pay Utility Bill Now
             </button>
@@ -3008,26 +3008,26 @@ function BillsView({
         </form>
       ) : (
         <form onSubmit={handleInitiateMobileRecharge} className="space-y-4">
-          <h3 className="text-base font-extrabold tracking-tight text-slate-800 dark:text-white">Mobile Prepaid/Postpaid Recharge</h3>
+          <h3 className="text-base font-extrabold tracking-tight text-[#171717]">Mobile Prepaid/Postpaid Recharge</h3>
           
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-bold text-slate-400 uppercase mb-2">Mobile Phone Number</label>
+              <label className="block text-xs font-bold text-[#6B7280] uppercase mb-2">Mobile Phone Number</label>
               <input
                 type="tel"
                 placeholder="+1 (555) 000-0000"
-                className="w-full bg-secondary/50 dark:bg-secondary/40 border border-border rounded-xl px-4 py-2.5 text-xs focus:outline-none text-foreground"
+                className="w-full bg-[#F7F6F3] border border-[#E5E7EB] rounded-lg px-4 py-2.5 text-xs focus:outline-none text-[#171717]"
                 value={phoneNum}
                 onChange={e => setPhoneNum(e.target.value)}
                 required
               />
             </div>
             <div>
-              <label className="block text-xs font-bold text-slate-400 uppercase mb-2">Network Operator</label>
+              <label className="block text-xs font-bold text-[#6B7280] uppercase mb-2">Network Operator</label>
               <select
                 value={operator}
                 onChange={e => setOperator(e.target.value)}
-                className="w-full bg-secondary/50 dark:bg-secondary/40 border border-border rounded-xl px-4 py-2.5 text-xs focus:outline-none"
+                className="w-full bg-[#F7F6F3] border border-[#E5E7EB] rounded-lg px-4 py-2.5 text-xs focus:outline-none text-[#171717]"
               >
                 <option value="Verizon">Verizon Wireless</option>
                 <option value="AT&T">AT&T Mobility</option>
@@ -3038,7 +3038,7 @@ function BillsView({
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-slate-400 uppercase mb-2">Select Recharge Plan</label>
+            <label className="block text-xs font-bold text-[#6B7280] uppercase mb-2">Select Recharge Plan</label>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               {[
                 { val: '15', desc: '5 GB High Speed Data, Talk & Text - 30 Days' },
@@ -3047,7 +3047,7 @@ function BillsView({
               ].map(plan => (
                 <label
                   key={plan.val}
-                  className={`p-4 border rounded-2xl cursor-pointer flex flex-col justify-between hover:border-indigo-500 transition-all ${rechargePlan === plan.val ? 'border-indigo-600 bg-indigo-600/5' : 'border-border bg-secondary/20'}`}
+                  className={`p-4 border rounded-xl cursor-pointer flex flex-col justify-between hover:border-[#171717] transition-all ${rechargePlan === plan.val ? 'border-[#171717] bg-[#F7F6F3]' : 'border-[#E5E7EB] bg-white'}`}
                 >
                   <input
                     type="radio"
@@ -3058,19 +3058,19 @@ function BillsView({
                     className="sr-only"
                   />
                   <div>
-                    <div className="text-sm font-extrabold text-slate-900 dark:text-white">${plan.val}.00</div>
-                    <p className="text-[9px] text-slate-400 mt-1 font-medium leading-relaxed">{plan.desc}</p>
+                    <div className="text-sm font-bold text-[#171717]">${plan.val}.00</div>
+                    <p className="text-[9px] text-[#6B7280] mt-1 font-medium leading-relaxed">{plan.desc}</p>
                   </div>
                 </label>
               ))}
             </div>
           </div>
 
-          <div className="pt-4 border-t border-border flex justify-between items-center">
-            <span className="text-xs text-slate-400 font-medium">Wallet Balance: {formatCurrency(walletBalance)}</span>
+          <div className="pt-4 border-t border-[#E5E7EB] flex justify-between items-center">
+            <span className="text-xs text-[#6B7280] font-medium">Wallet Balance: {formatCurrency(walletBalance)}</span>
             <button
               type="submit"
-              className="px-6 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl text-xs shadow-lg active:scale-95 transition-all"
+              className="px-6 py-2.5 bg-[#171717] hover:bg-neutral-800 text-white font-semibold rounded-lg text-xs shadow-sm active:scale-[0.99] transition-all"
             >
               Recharge Mobile Account
             </button>
@@ -3165,16 +3165,16 @@ function BillsView({
                       setEnteredOtp('');
                       setOtpError('');
                     }}
-                    className="py-3 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 font-bold text-xs rounded-2xl transition-all"
+                    className="py-2.5 bg-white text-[#171717] font-semibold text-xs rounded-lg border border-[#D9D9D9] hover:bg-[#F7F6F3] transition-all"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
                     disabled={loading || enteredOtp.length !== 4}
-                    className="py-3 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white font-bold text-xs rounded-2xl shadow-lg shadow-indigo-500/20 transition-all flex items-center justify-center gap-1.5"
+                    className="py-2.5 bg-[#171717] hover:bg-neutral-800 disabled:bg-[#F0F0EE] disabled:text-[#A0A0A0] text-white font-semibold text-xs rounded-lg shadow-sm transition-all flex items-center justify-center gap-1.5"
                   >
-                    {loading ? <RefreshCw className="w-4 h-4 animate-spin" /> : 'Verify & Pay Bill 🧾'}
+                    {loading ? <RefreshCw className="w-4 h-4 animate-spin" /> : 'Verify & Pay Bill'}
                   </button>
                 </div>
               </form>
@@ -3367,44 +3367,44 @@ function QrView({ profile, onScanSuccess }) {
         </div>
 
         <div className="flex gap-3 justify-center mt-6">
-          <a href={qrImgSrc} download={`simplepay-qr-${payload.user_id}.png`} className="flex-1 py-2.5 bg-blue-600 text-white text-xs font-bold rounded-xl shadow-lg hover:opacity-95 text-center">Download Image</a>
-          <button onClick={copyLink} className="flex-1 py-2.5 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-bold rounded-xl border border-slate-200/50 dark:border-white/5">Copy Link</button>
+          <a href={qrImgSrc} download={`simplepay-qr-${payload.user_id}.png`} className="flex-1 py-2.5 bg-[#171717] hover:bg-neutral-800 text-white text-xs font-semibold rounded-lg shadow-sm text-center transition-all">Download Image</a>
+          <button onClick={copyLink} className="flex-1 py-2.5 bg-white border border-[#D9D9D9] hover:bg-[#F7F6F3] text-[#171717] text-xs font-semibold rounded-lg transition-all">Copy Link</button>
         </div>
       </div>
 
-      {/* QR Scanner */}
-      <div className="bg-white/70 dark:bg-slate-900/60 glass rounded-[32px] p-6 shadow-sm">
-        <h3 className="text-base font-extrabold tracking-tight mb-6 flex gap-2"><Camera className="w-5 h-5 text-blue-500" /> Scanner Terminal</h3>
+      {/* QR Scanner terminal */}
+      <div className="bg-white rounded-[24px] border border-[#E5E7EB] p-6 shadow-sm">
+        <h3 className="text-base font-extrabold tracking-tight mb-6 flex gap-2 text-[#171717]"><Camera className="w-5 h-5 text-[#171717]" /> Scanner Terminal</h3>
         
-        <div className="flex gap-2 p-1 bg-slate-100/50 dark:bg-slate-800/40 rounded-xl mb-6">
-          <button onClick={()=>setActiveScannerTab('camera')} className={`flex-1 py-2 text-xs font-bold rounded-lg transition-all ${activeScannerTab === 'camera' ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm' : 'text-slate-400'}`}>Camera</button>
-          <button onClick={()=>setActiveScannerTab('upload')} className={`flex-1 py-2 text-xs font-bold rounded-lg transition-all ${activeScannerTab === 'upload' ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm' : 'text-slate-400'}`}>Upload File</button>
+        <div className="flex gap-2 p-1 bg-[#F7F6F3] border border-[#E5E7EB] rounded-lg mb-6">
+          <button onClick={()=>setActiveScannerTab('camera')} className={`flex-1 py-2 text-xs font-semibold rounded-lg transition-all ${activeScannerTab === 'camera' ? 'bg-[#171717] text-white shadow-sm' : 'text-[#6B7280] hover:text-[#171717]'}`}>Camera</button>
+          <button onClick={()=>setActiveScannerTab('upload')} className={`flex-1 py-2 text-xs font-semibold rounded-lg transition-all ${activeScannerTab === 'upload' ? 'bg-[#171717] text-white shadow-sm' : 'text-[#6B7280] hover:text-[#171717]'}`}>Upload File</button>
         </div>
 
-        <div className="aspect-square max-h-[360px] w-full rounded-[24px] bg-slate-950 flex flex-col items-center justify-center border border-slate-200/20 relative overflow-hidden">
+        <div className="aspect-square max-h-[360px] w-full rounded-[20px] bg-neutral-900 flex flex-col items-center justify-center border border-[#E5E7EB] relative overflow-hidden">
           {activeScannerTab === 'camera' ? (
             <div className="relative w-full h-full">
               <div id="scanner-viewport" className="w-full h-full" />
               {/* Premium scanner guidelines overlay */}
               <div className="absolute inset-0 pointer-events-none flex items-center justify-center">
-                <div className="w-[180px] h-[180px] border border-white/10 rounded-2xl relative shadow-[0_0_0_9999px_rgba(15,23,42,0.65)]">
+                <div className="w-[180px] h-[180px] border border-white/20 rounded-2xl relative shadow-[0_0_0_9999px_rgba(15,23,42,0.65)]">
                   {/* Glowing corners */}
-                  <div className="absolute top-0 left-0 w-5 h-5 border-t-4 border-l-4 border-pink-500 -mt-1 -ml-1 rounded-tl-md" />
-                  <div className="absolute top-0 right-0 w-5 h-5 border-t-4 border-r-4 border-pink-500 -mt-1 -mr-1 rounded-tr-md" />
-                  <div className="absolute bottom-0 left-0 w-5 h-5 border-b-4 border-l-4 border-pink-500 -mb-1 -ml-1 rounded-bl-md" />
-                  <div className="absolute bottom-0 right-0 w-5 h-5 border-b-4 border-r-4 border-pink-500 -mb-1 -mr-1 rounded-br-md" />
+                  <div className="absolute top-0 left-0 w-5 h-5 border-t-4 border-l-4 border-[#2DB99D] -mt-1 -ml-1 rounded-tl-md" />
+                  <div className="absolute top-0 right-0 w-5 h-5 border-t-4 border-r-4 border-[#2DB99D] -mt-1 -mr-1 rounded-tr-md" />
+                  <div className="absolute bottom-0 left-0 w-5 h-5 border-b-4 border-l-4 border-[#2DB99D] -mb-1 -ml-1 rounded-bl-md" />
+                  <div className="absolute bottom-0 right-0 w-5 h-5 border-b-4 border-r-4 border-[#2DB99D] -mb-1 -mr-1 rounded-br-md" />
                   
                   {/* Pulsing scanner laser line */}
-                  <div className="absolute left-2 right-2 h-[3px] bg-gradient-to-r from-transparent via-pink-500 to-transparent shadow-[0_0_10px_rgba(236,72,153,0.85)] scanner-laser" />
+                  <div className="absolute left-2 right-2 h-[3px] bg-[#2DB99D] shadow-[0_0_10px_rgba(45,185,157,0.85)] scanner-laser" />
                 </div>
               </div>
             </div>
           ) : (
             <div className="text-center p-6 space-y-4">
-              <Upload className="w-8 h-8 text-blue-500 mx-auto" />
-              <div className="text-xs font-bold text-slate-400">Upload and scan invoice image</div>
+              <Upload className="w-8 h-8 text-white mx-auto" />
+              <div className="text-xs font-semibold text-slate-300">Upload and scan invoice image</div>
               <input type="file" accept="image/*" className="hidden" id="file-qr" onChange={handleUploadScan} />
-              <button onClick={()=>document.getElementById('file-qr').click()} className="px-4 py-2 bg-blue-600 text-white rounded-xl text-xs font-bold shadow-md">Select Image File</button>
+              <button onClick={()=>document.getElementById('file-qr').click()} className="px-4 py-2 bg-[#171717] hover:bg-neutral-800 text-white rounded-lg text-xs font-semibold shadow-sm transition-all">Select Image File</button>
             </div>
           )}
         </div>
@@ -3504,7 +3504,7 @@ function ProfileView({
             </div>
           </div>
 
-          <button type="submit" className="w-full py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs rounded-xl shadow-lg mt-6 active:scale-95 transition-all">Save Profile Changes</button>
+          <button type="submit" className="w-full py-2.5 bg-[#171717] hover:bg-neutral-800 text-white font-semibold text-xs rounded-lg shadow-sm mt-6 active:scale-[0.99] transition-all">Save Profile Changes</button>
         </form>
       </div>
 
