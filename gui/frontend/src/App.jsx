@@ -34,12 +34,85 @@ import {
   Bell,
   Minus,
   TrendingUp,
-  Star
+  Star,
+  FileText,
+  Smartphone,
+  LayoutGrid,
+  Home,
+  Menu,
+  ArrowUp,
+  ArrowDown,
+  CreditCard
 } from 'lucide-react';
 import { getCurrencyForLocale } from './utils/localeCurrency';
 
+// Reference image default mock payments
+const REFERENCE_DEFAULT_PAYMENTS = [
+  {
+    transaction_id: 'tx-ref-1',
+    customer_name: 'Amazon Pay',
+    amount: 1245.00,
+    currency: 'INR',
+    type: 'DEBIT',
+    payment_method: 'UPI',
+    created_at: new Date().toISOString(),
+    display_time: 'Today, 10:24 AM',
+    status: 'SUCCESS',
+    description: 'Online Purchase'
+  },
+  {
+    transaction_id: 'tx-ref-2',
+    customer_name: 'Farid Safi',
+    amount: 2500.00,
+    currency: 'INR',
+    type: 'CREDIT',
+    payment_method: 'Bank Transfer',
+    created_at: new Date(Date.now() - 86400000).toISOString(),
+    display_time: 'Yesterday, 6:45 PM',
+    status: 'SUCCESS',
+    description: 'P2P Transfer'
+  },
+  {
+    transaction_id: 'tx-ref-3',
+    customer_name: 'Zomato',
+    amount: 356.80,
+    currency: 'INR',
+    type: 'DEBIT',
+    payment_method: 'UPI',
+    created_at: new Date(Date.now() - 90000000).toISOString(),
+    display_time: 'Yesterday, 1:15 PM',
+    status: 'SUCCESS',
+    description: 'Food Delivery'
+  },
+  {
+    transaction_id: 'tx-ref-4',
+    customer_name: 'Salary',
+    amount: 35000.00,
+    currency: 'INR',
+    type: 'CREDIT',
+    payment_method: 'NEFT',
+    created_at: '2026-05-25T09:30:00Z',
+    display_time: '25 May, 09:30 AM',
+    status: 'SUCCESS',
+    description: 'Monthly Salary Credit'
+  }
+];
+
+const detectDevicePlatform = () => {
+  if (typeof window === 'undefined') return 'responsive';
+  const ua = navigator.userAgent || navigator.vendor || window.opera || '';
+  if (/iPad|iPhone|iPod/.test(ua) && !window.MSStream) {
+    return 'ios';
+  }
+  if (/android/i.test(ua)) {
+    return 'android';
+  }
+  return 'responsive';
+};
+
 export default function App() {
   const [currentTab, setCurrentTab] = useState('dashboard'); // dashboard, send, history, cards, qr, profile
+  const [deviceMode, setDeviceMode] = useState(detectDevicePlatform); // auto-detected: 'responsive', 'ios', or 'android'
   const [token, setToken] = useState(() => {
     try {
       return localStorage.getItem('simplepay_token') || '';
@@ -50,9 +123,9 @@ export default function App() {
   const [user, setUser] = useState(() => {
     try {
       const saved = localStorage.getItem('simplepay_user');
-      return saved && saved !== 'undefined' ? JSON.parse(saved) : null;
+      return saved && saved !== 'undefined' ? JSON.parse(saved) : { full_name: 'Prateek Singh', email: 'prateek@simplepay.io' };
     } catch (e) {
-      return null;
+      return { full_name: 'Prateek Singh', email: 'prateek@simplepay.io' };
     }
   });
   const [authView, setAuthView] = useState('login'); // login, register
@@ -76,8 +149,6 @@ export default function App() {
   const [loginAttempts, setLoginAttempts] = useState(0);
   const [lockoutCooldown, setLockoutCooldown] = useState(0);
 
-
-
   // Lockout countdown timer
   useEffect(() => {
     if (lockoutCooldown > 0) {
@@ -90,11 +161,12 @@ export default function App() {
   const [walletBalance, setWalletBalance] = useState(() => {
     try {
       const saved = localStorage.getItem('simplepay_wallet_balance');
-      return saved && saved !== 'undefined' ? parseFloat(saved) : 5000.00;
+      return saved && saved !== 'undefined' ? parseFloat(saved) : 52480.50;
     } catch (e) {
-      return 5000.00;
+      return 52480.50;
     }
   });
+
   const [linkedBanks, setLinkedBanks] = useState(() => {
     try {
       const saved = localStorage.getItem('simplepay_linked_banks');
@@ -699,367 +771,643 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen bg-background text-foreground font-sans transition-colors duration-300 sm:pl-64 relative overflow-hidden">
-      {/* Background Glowing Auroras */}
-      <div className="absolute top-[-10%] left-[-10%] w-[50%] h-[50%] rounded-full bg-blue-600/5 dark:bg-blue-600/10 blur-[130px] pointer-events-none z-0" />
-      <div className="absolute bottom-[-10%] right-[-10%] w-[50%] h-[50%] rounded-full bg-indigo-600/5 dark:bg-indigo-600/10 blur-[130px] pointer-events-none z-0" />
+    <div className="min-h-screen bg-[#F7F6F3] text-[#1A1A1A] font-sans transition-colors duration-300 relative overflow-x-hidden">
+      {/* Top Application Header */}
+      <header className="bg-[#F7F6F3] border-b border-[#E5E7EB] py-2.5 px-4 sm:px-6 flex items-center justify-between gap-3 sticky top-0 z-[60]">
+        <div className="flex items-center gap-2.5">
+          <div className="w-7 h-7 rounded-xl bg-[#1A1A1A] text-white flex items-center justify-center font-bold text-sm shadow-sm">
+            S
+          </div>
+          <div>
+            <span className="text-sm font-bold text-[#1A1A1A] tracking-tight">SimplePay</span>
+            <span className="text-[10px] text-[#6B7280] font-medium ml-2 hidden sm:inline">Minimal Premium Wallet</span>
+          </div>
+        </div>
 
-      {/* Sidebar Navigation - Laptop */}
-      <aside className="fixed left-0 top-0 bottom-0 w-64 bg-card/75 dark:bg-card/45 border-r border-border backdrop-blur-xl p-6 hidden sm:flex flex-col justify-between z-50">
-        <div>
-          <div className="flex items-center gap-3 mb-8">
-            <div className="w-10 h-10 rounded-2xl bg-gradient-hero text-white flex items-center justify-center shadow-lg shadow-glow-primary">
-              <Sparkles className="w-5 h-5" />
+        <div className="flex items-center gap-2">
+          <button
+            onClick={toggleTheme}
+            className="p-2 rounded-full bg-white border border-[#E5E7EB] text-[#6B7280] hover:text-[#1A1A1A] transition-all shadow-sm"
+            title="Toggle Light/Dark Theme"
+          >
+            {darkMode ? <Sun className="w-4 h-4 text-amber-500" /> : <Moon className="w-4 h-4 text-[#1A1A1A]" />}
+          </button>
+          <button
+            onClick={() => setShowChargeModal(true)}
+            className="px-3.5 py-1.5 bg-[#1A1A1A] hover:bg-neutral-800 text-white font-semibold text-xs rounded-full shadow-sm flex items-center gap-1.5 transition-all"
+          >
+            <Plus className="w-3.5 h-3.5" /> Process Charge
+          </button>
+        </div>
+      </header>
+
+      {/* Main Container depending on deviceMode */}
+      {deviceMode === 'both' ? (
+        /* Dual Side-by-Side Device Frames (matches reference image screenshot directly) */
+        <div className="max-w-[1300px] mx-auto p-4 sm:p-8 flex flex-col lg:flex-row items-center justify-center gap-8 lg:gap-12 min-h-[calc(100vh-60px)]">
+          {/* Left Device: iPhone Frame */}
+          <div className="w-full max-w-[400px] bg-neutral-900 p-3.5 rounded-[52px] shadow-2xl border-[4px] border-neutral-700 relative">
+            <div className="bg-[#F7F6F3] rounded-[42px] overflow-hidden text-[#1A1A1A] relative min-h-[780px] flex flex-col justify-between shadow-inner">
+              {/* iPhone Status Bar & Notch */}
+              <div className="bg-[#F7F6F3] pt-3 px-6 pb-2 flex justify-between items-center text-xs font-semibold text-[#1A1A1A]">
+                <span>9:41</span>
+                {/* Dynamic Island Notch */}
+                <div className="w-24 h-5 bg-black rounded-full mx-auto shadow-sm" />
+                <div className="flex items-center gap-1.5">
+                  <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3c-4.97 0-9 4.03-9 9 0 2.12.74 4.07 1.97 5.61L4.35 19.4c-.2.2-.2.51 0 .71.2.2.51.2.71 0l1.83-1.83C8.43 19.38 10.15 20 12 20c4.97 0 9-4.03 9-9s-4.03-9-9-9z"/></svg>
+                  <div className="w-5 h-2.5 border border-black rounded-sm p-0.5 flex items-center"><div className="w-full h-full bg-black rounded-xs" /></div>
+                </div>
+              </div>
+
+              {/* iPhone Screen Header */}
+              <div className="px-5 pt-2 pb-3">
+                <div className="flex justify-between items-center mb-1">
+                  <span className="text-xl font-extrabold text-[#1A1A1A] tracking-tight">SimplePay</span>
+                  <div className="flex items-center gap-2">
+                    <button onClick={() => setShowNotifications(!showNotifications)} className="w-8 h-8 rounded-full bg-white border border-[#E5E7EB] flex items-center justify-center text-[#1A1A1A] shadow-sm relative">
+                      <Bell className="w-4 h-4 text-[#1A1A1A]" />
+                      {notifications.some(n => !n.read) && <span className="absolute top-1.5 right-1.5 w-1.5 h-1.5 bg-[#E87A71] rounded-full" />}
+                    </button>
+                    <div className="w-8 h-8 rounded-full bg-slate-300 border border-[#E5E7EB] overflow-hidden flex items-center justify-center font-bold text-xs text-[#1A1A1A]">
+                      {profile?.full_name ? profile.full_name.split(' ').map(n=>n[0]).join('') : 'PS'}
+                    </div>
+                  </div>
+                </div>
+                <div className="text-xs text-[#6B7280] font-medium">Welcome back, <strong className="text-[#1A1A1A] font-semibold">{profile?.full_name || 'Prateek Singh'}</strong></div>
+              </div>
+
+              {/* Screen Body */}
+              <div className="px-4 pb-20 space-y-4 overflow-y-auto max-h-[660px]">
+                {currentTab === 'dashboard' && (
+                  <DashboardView
+                    stats={stats}
+                    payments={payments}
+                    profile={profile}
+                    setCurrentTab={setCurrentTab}
+                    setSelectedReceipt={setSelectedReceipt}
+                    triggerSeed={async () => {
+                      setLoading(true);
+                      await fetch('/api/proxy/seed', { method: 'POST', headers: { 'Authorization': `Bearer ${token}` } });
+                      await refreshData();
+                    }}
+                    walletBalance={walletBalance}
+                    setWalletBalance={setWalletBalance}
+                    linkedBanks={linkedBanks}
+                    addTransaction={addTransaction}
+                    setNotifications={setNotifications}
+                    coupons={coupons}
+                  />
+                )}
+                {currentTab === 'send' && <SendMoneyView token={token} profile={profile} onSuccess={() => { setCurrentTab('dashboard'); refreshData(); }} favorites={favorites} setFavorites={setFavorites} contacts={contacts} setContacts={setContacts} pendingRequests={pendingRequests} setPendingRequests={setPendingRequests} walletBalance={walletBalance} setWalletBalance={setWalletBalance} addTransaction={addTransaction} setNotifications={setNotifications} appSettings={appSettings} />}
+                {currentTab === 'bills' && <BillsView walletBalance={walletBalance} setWalletBalance={setWalletBalance} addTransaction={addTransaction} setNotifications={setNotifications} />}
+                {currentTab === 'history' && <HistoryView token={token} payments={payments} setSelectedReceipt={setSelectedReceipt} refreshData={refreshData} />}
+                {currentTab === 'cards' && <CardsView token={token} cards={cards} profile={profile} refreshData={refreshData} linkedBanks={linkedBanks} setLinkedBanks={setLinkedBanks} setNotifications={setNotifications} />}
+                {currentTab === 'qr' && <QrView profile={profile} onScanSuccess={(payload) => { setCurrentTab('dashboard'); setShowChargeModal(true); }} />}
+                {currentTab === 'profile' && <ProfileView token={token} profile={profile} refreshData={refreshData} securitySettings={securitySettings} setSecuritySettings={setSecuritySettings} appSettings={appSettings} setAppSettings={setAppSettings} darkMode={darkMode} toggleTheme={toggleTheme} />}
+              </div>
+
+              {/* iPhone Bottom Navigation Bar */}
+              <PhoneBottomBar currentTab={currentTab} setCurrentTab={setCurrentTab} setShowChargeModal={setShowChargeModal} />
             </div>
-            <span className="text-xl font-extrabold tracking-tight bg-gradient-to-r from-slate-900 to-slate-700 dark:from-white dark:to-slate-300 bg-clip-text text-transparent">SimplePay</span>
           </div>
 
-          <nav className="space-y-1.5">
+          {/* Right Device: Android Frame */}
+          <div className="w-full max-w-[400px] bg-neutral-900 p-3.5 rounded-[44px] shadow-2xl border-[4px] border-neutral-700 relative">
+            <div className="bg-[#F7F6F3] rounded-[36px] overflow-hidden text-[#1A1A1A] relative min-h-[780px] flex flex-col justify-between shadow-inner">
+              {/* Android Status Bar with Hole Punch Camera */}
+              <div className="bg-[#F7F6F3] pt-3 px-5 pb-2 flex justify-between items-center text-xs font-semibold text-[#1A1A1A]">
+                <span>9:30</span>
+                {/* Punch Hole Camera */}
+                <div className="w-3.5 h-3.5 bg-black rounded-full border border-neutral-800 shadow-inner" />
+                <div className="flex items-center gap-1.5">
+                  <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3c-4.97 0-9 4.03-9 9 0 2.12.74 4.07 1.97 5.61L4.35 19.4c-.2.2-.2.51 0 .71.2.2.51.2.71 0l1.83-1.83C8.43 19.38 10.15 20 12 20c4.97 0 9-4.03 9-9s-4.03-9-9-9z"/></svg>
+                  <div className="w-4 h-2 bg-black rounded-xs" />
+                </div>
+              </div>
+
+              {/* Android Screen Header */}
+              <div className="px-5 pt-2 pb-3">
+                <div className="flex justify-between items-center">
+                  <div className="flex items-center gap-2.5">
+                    <button onClick={() => setCurrentTab('dashboard')} className="text-[#1A1A1A] hover:opacity-80">
+                      <Menu className="w-5 h-5" />
+                    </button>
+                    <span className="text-xl font-extrabold text-[#1A1A1A] tracking-tight">SimplePay</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <button onClick={() => setShowNotifications(!showNotifications)} className="w-8 h-8 rounded-full bg-white border border-[#E5E7EB] flex items-center justify-center text-[#1A1A1A] shadow-sm relative">
+                      <Bell className="w-4 h-4 text-[#1A1A1A]" />
+                      {notifications.some(n => !n.read) && <span className="absolute top-1.5 right-1.5 w-1.5 h-1.5 bg-[#E87A71] rounded-full" />}
+                    </button>
+                    <div className="w-8 h-8 rounded-full bg-slate-300 border border-[#E5E7EB] overflow-hidden flex items-center justify-center font-bold text-xs text-[#1A1A1A]">
+                      {profile?.full_name ? profile.full_name.split(' ').map(n=>n[0]).join('') : 'PS'}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Screen Body */}
+              <div className="px-4 pb-20 space-y-4 overflow-y-auto max-h-[660px]">
+                {currentTab === 'dashboard' && (
+                  <DashboardView
+                    stats={stats}
+                    payments={payments}
+                    profile={profile}
+                    setCurrentTab={setCurrentTab}
+                    setSelectedReceipt={setSelectedReceipt}
+                    triggerSeed={async () => {
+                      setLoading(true);
+                      await fetch('/api/proxy/seed', { method: 'POST', headers: { 'Authorization': `Bearer ${token}` } });
+                      await refreshData();
+                    }}
+                    walletBalance={walletBalance}
+                    setWalletBalance={setWalletBalance}
+                    linkedBanks={linkedBanks}
+                    addTransaction={addTransaction}
+                    setNotifications={setNotifications}
+                    coupons={coupons}
+                    showSummaryGauge={true}
+                  />
+                )}
+                {currentTab === 'send' && <SendMoneyView token={token} profile={profile} onSuccess={() => { setCurrentTab('dashboard'); refreshData(); }} favorites={favorites} setFavorites={setFavorites} contacts={contacts} setContacts={setContacts} pendingRequests={pendingRequests} setPendingRequests={setPendingRequests} walletBalance={walletBalance} setWalletBalance={setWalletBalance} addTransaction={addTransaction} setNotifications={setNotifications} appSettings={appSettings} />}
+                {currentTab === 'bills' && <BillsView walletBalance={walletBalance} setWalletBalance={setWalletBalance} addTransaction={addTransaction} setNotifications={setNotifications} />}
+                {currentTab === 'history' && <HistoryView token={token} payments={payments} setSelectedReceipt={setSelectedReceipt} refreshData={refreshData} />}
+                {currentTab === 'cards' && <CardsView token={token} cards={cards} profile={profile} refreshData={refreshData} linkedBanks={linkedBanks} setLinkedBanks={setLinkedBanks} setNotifications={setNotifications} />}
+                {currentTab === 'qr' && <QrView profile={profile} onScanSuccess={(payload) => { setCurrentTab('dashboard'); setShowChargeModal(true); }} />}
+                {currentTab === 'profile' && <ProfileView token={token} profile={profile} refreshData={refreshData} securitySettings={securitySettings} setSecuritySettings={setSecuritySettings} appSettings={appSettings} setAppSettings={setAppSettings} darkMode={darkMode} toggleTheme={toggleTheme} />}
+              </div>
+
+              {/* Android Bottom Navigation Bar */}
+              <PhoneBottomBar currentTab={currentTab} setCurrentTab={setCurrentTab} setShowChargeModal={setShowChargeModal} />
+            </div>
+          </div>
+        </div>
+      ) : deviceMode === 'ios' ? (
+        /* Single iPhone Frame View */
+        <div className="max-w-[1250px] mx-auto p-4 sm:p-8 flex justify-center items-center min-h-[calc(100vh-60px)]">
+          <div className="w-full max-w-[420px] bg-neutral-900 p-4 rounded-[56px] shadow-2xl border-[4px] border-neutral-700 relative">
+            <div className="bg-[#F7F6F3] rounded-[44px] overflow-hidden text-[#1A1A1A] relative min-h-[820px] flex flex-col justify-between shadow-inner">
+              {/* iPhone Status Bar & Notch */}
+              <div className="bg-[#F7F6F3] pt-3.5 px-6 pb-2 flex justify-between items-center text-xs font-semibold text-[#1A1A1A]">
+                <span>9:41</span>
+                <div className="w-24 h-5 bg-black rounded-full mx-auto shadow-sm" />
+                <div className="flex items-center gap-1.5">
+                  <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3c-4.97 0-9 4.03-9 9 0 2.12.74 4.07 1.97 5.61L4.35 19.4c-.2.2-.2.51 0 .71.2.2.51.2.71 0l1.83-1.83C8.43 19.38 10.15 20 12 20c4.97 0 9-4.03 9-9s-4.03-9-9-9z"/></svg>
+                  <div className="w-5 h-2.5 border border-black rounded-sm p-0.5 flex items-center"><div className="w-full h-full bg-black rounded-xs" /></div>
+                </div>
+              </div>
+
+              {/* iPhone Header */}
+              <div className="px-5 pt-2 pb-3">
+                <div className="flex justify-between items-center mb-1">
+                  <span className="text-xl font-extrabold text-[#1A1A1A] tracking-tight">SimplePay</span>
+                  <div className="flex items-center gap-2">
+                    <button onClick={() => setShowNotifications(!showNotifications)} className="w-8.5 h-8.5 rounded-full bg-white border border-[#E5E7EB] flex items-center justify-center text-[#1A1A1A] shadow-sm relative">
+                      <Bell className="w-4 h-4 text-[#1A1A1A]" />
+                      {notifications.some(n => !n.read) && <span className="absolute top-1.5 right-1.5 w-1.5 h-1.5 bg-[#E87A71] rounded-full" />}
+                    </button>
+                    <div className="w-8.5 h-8.5 rounded-full bg-slate-300 border border-[#E5E7EB] overflow-hidden flex items-center justify-center font-bold text-xs text-[#1A1A1A]">
+                      {profile?.full_name ? profile.full_name.split(' ').map(n=>n[0]).join('') : 'PS'}
+                    </div>
+                  </div>
+                </div>
+                <div className="text-xs text-[#6B7280] font-medium">Welcome back, <strong className="text-[#1A1A1A] font-semibold">{profile?.full_name || 'Prateek Singh'}</strong></div>
+              </div>
+
+              {/* Screen Body */}
+              <div className="px-4 pb-20 space-y-4 overflow-y-auto max-h-[700px]">
+                {currentTab === 'dashboard' && (
+                  <DashboardView
+                    stats={stats}
+                    payments={payments}
+                    profile={profile}
+                    setCurrentTab={setCurrentTab}
+                    setSelectedReceipt={setSelectedReceipt}
+                    triggerSeed={async () => {
+                      setLoading(true);
+                      await fetch('/api/proxy/seed', { method: 'POST', headers: { 'Authorization': `Bearer ${token}` } });
+                      await refreshData();
+                    }}
+                    walletBalance={walletBalance}
+                    setWalletBalance={setWalletBalance}
+                    linkedBanks={linkedBanks}
+                    addTransaction={addTransaction}
+                    setNotifications={setNotifications}
+                    coupons={coupons}
+                  />
+                )}
+                {currentTab === 'send' && <SendMoneyView token={token} profile={profile} onSuccess={() => { setCurrentTab('dashboard'); refreshData(); }} favorites={favorites} setFavorites={setFavorites} contacts={contacts} setContacts={setContacts} pendingRequests={pendingRequests} setPendingRequests={setPendingRequests} walletBalance={walletBalance} setWalletBalance={setWalletBalance} addTransaction={addTransaction} setNotifications={setNotifications} appSettings={appSettings} />}
+                {currentTab === 'bills' && <BillsView walletBalance={walletBalance} setWalletBalance={setWalletBalance} addTransaction={addTransaction} setNotifications={setNotifications} />}
+                {currentTab === 'history' && <HistoryView token={token} payments={payments} setSelectedReceipt={setSelectedReceipt} refreshData={refreshData} />}
+                {currentTab === 'cards' && <CardsView token={token} cards={cards} profile={profile} refreshData={refreshData} linkedBanks={linkedBanks} setLinkedBanks={setLinkedBanks} setNotifications={setNotifications} />}
+                {currentTab === 'qr' && <QrView profile={profile} onScanSuccess={(payload) => { setCurrentTab('dashboard'); setShowChargeModal(true); }} />}
+                {currentTab === 'profile' && <ProfileView token={token} profile={profile} refreshData={refreshData} securitySettings={securitySettings} setSecuritySettings={setSecuritySettings} appSettings={appSettings} setAppSettings={setAppSettings} darkMode={darkMode} toggleTheme={toggleTheme} />}
+              </div>
+
+              {/* iPhone Bottom Bar */}
+              <PhoneBottomBar currentTab={currentTab} setCurrentTab={setCurrentTab} setShowChargeModal={setShowChargeModal} />
+            </div>
+          </div>
+        </div>
+      ) : deviceMode === 'android' ? (
+        /* Single Android Frame View */
+        <div className="max-w-[1250px] mx-auto p-4 sm:p-8 flex justify-center items-center min-h-[calc(100vh-60px)]">
+          <div className="w-full max-w-[420px] bg-neutral-900 p-4 rounded-[48px] shadow-2xl border-[4px] border-neutral-700 relative">
+            <div className="bg-[#F7F6F3] rounded-[40px] overflow-hidden text-[#1A1A1A] relative min-h-[820px] flex flex-col justify-between shadow-inner">
+              {/* Android Status Bar */}
+              <div className="bg-[#F7F6F3] pt-3.5 px-6 pb-2 flex justify-between items-center text-xs font-semibold text-[#1A1A1A]">
+                <span>9:30</span>
+                <div className="w-3.5 h-3.5 bg-black rounded-full border border-neutral-800 shadow-inner" />
+                <div className="flex items-center gap-1.5">
+                  <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3c-4.97 0-9 4.03-9 9 0 2.12.74 4.07 1.97 5.61L4.35 19.4c-.2.2-.2.51 0 .71.2.2.51.2.71 0l1.83-1.83C8.43 19.38 10.15 20 12 20c4.97 0 9-4.03 9-9s-4.03-9-9-9z"/></svg>
+                  <div className="w-4 h-2 bg-black rounded-xs" />
+                </div>
+              </div>
+
+              {/* Android Header */}
+              <div className="px-5 pt-2 pb-3">
+                <div className="flex justify-between items-center">
+                  <div className="flex items-center gap-2.5">
+                    <button onClick={() => setCurrentTab('dashboard')} className="text-[#1A1A1A] hover:opacity-80">
+                      <Menu className="w-5 h-5" />
+                    </button>
+                    <span className="text-xl font-extrabold text-[#1A1A1A] tracking-tight">SimplePay</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <button onClick={() => setShowNotifications(!showNotifications)} className="w-8.5 h-8.5 rounded-full bg-white border border-[#E5E7EB] flex items-center justify-center text-[#1A1A1A] shadow-sm relative">
+                      <Bell className="w-4 h-4 text-[#1A1A1A]" />
+                      {notifications.some(n => !n.read) && <span className="absolute top-1.5 right-1.5 w-1.5 h-1.5 bg-[#E87A71] rounded-full" />}
+                    </button>
+                    <div className="w-8.5 h-8.5 rounded-full bg-slate-300 border border-[#E5E7EB] overflow-hidden flex items-center justify-center font-bold text-xs text-[#1A1A1A]">
+                      {profile?.full_name ? profile.full_name.split(' ').map(n=>n[0]).join('') : 'PS'}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Screen Body */}
+              <div className="px-4 pb-20 space-y-4 overflow-y-auto max-h-[700px]">
+                {currentTab === 'dashboard' && (
+                  <DashboardView
+                    stats={stats}
+                    payments={payments}
+                    profile={profile}
+                    setCurrentTab={setCurrentTab}
+                    setSelectedReceipt={setSelectedReceipt}
+                    triggerSeed={async () => {
+                      setLoading(true);
+                      await fetch('/api/proxy/seed', { method: 'POST', headers: { 'Authorization': `Bearer ${token}` } });
+                      await refreshData();
+                    }}
+                    walletBalance={walletBalance}
+                    setWalletBalance={setWalletBalance}
+                    linkedBanks={linkedBanks}
+                    addTransaction={addTransaction}
+                    setNotifications={setNotifications}
+                    coupons={coupons}
+                    showSummaryGauge={true}
+                  />
+                )}
+                {currentTab === 'send' && <SendMoneyView token={token} profile={profile} onSuccess={() => { setCurrentTab('dashboard'); refreshData(); }} favorites={favorites} setFavorites={setFavorites} contacts={contacts} setContacts={setContacts} pendingRequests={pendingRequests} setPendingRequests={setPendingRequests} walletBalance={walletBalance} setWalletBalance={setWalletBalance} addTransaction={addTransaction} setNotifications={setNotifications} appSettings={appSettings} />}
+                {currentTab === 'bills' && <BillsView walletBalance={walletBalance} setWalletBalance={setWalletBalance} addTransaction={addTransaction} setNotifications={setNotifications} />}
+                {currentTab === 'history' && <HistoryView token={token} payments={payments} setSelectedReceipt={setSelectedReceipt} refreshData={refreshData} />}
+                {currentTab === 'cards' && <CardsView token={token} cards={cards} profile={profile} refreshData={refreshData} linkedBanks={linkedBanks} setLinkedBanks={setLinkedBanks} setNotifications={setNotifications} />}
+                {currentTab === 'qr' && <QrView profile={profile} onScanSuccess={(payload) => { setCurrentTab('dashboard'); setShowChargeModal(true); }} />}
+                {currentTab === 'profile' && <ProfileView token={token} profile={profile} refreshData={refreshData} securitySettings={securitySettings} setSecuritySettings={setSecuritySettings} appSettings={appSettings} setAppSettings={setAppSettings} darkMode={darkMode} toggleTheme={toggleTheme} />}
+              </div>
+
+              {/* Android Bottom Bar */}
+              <PhoneBottomBar currentTab={currentTab} setCurrentTab={setCurrentTab} setShowChargeModal={setShowChargeModal} />
+            </div>
+          </div>
+        </div>
+      ) : (
+        /* Full Responsive Web Layout */
+        <div className="min-h-[calc(100vh-60px)] sm:pl-64 flex flex-col justify-between">
+          {/* Desktop Sidebar Navigation */}
+          <aside className="fixed left-0 top-[53px] bottom-0 w-64 bg-white border-r border-[#E5E7EB] p-6 hidden sm:flex flex-col justify-between z-40">
+            <div>
+              <div className="flex items-center gap-3 mb-8">
+                <div className="w-9 h-9 rounded-xl bg-[#1A1A1A] text-white flex items-center justify-center font-bold text-sm shadow-sm">
+                  S
+                </div>
+                <span className="text-lg font-extrabold text-[#1A1A1A] tracking-tight">SimplePay</span>
+              </div>
+
+              <nav className="space-y-1.5">
+                {[
+                  { id: 'dashboard', label: 'Dashboard', icon: Home },
+                  { id: 'send', label: 'Send Money', icon: Send },
+                  { id: 'bills', label: 'Pay Bills & Recharge', icon: FileText },
+                  { id: 'history', label: 'History', icon: History },
+                  { id: 'cards', label: 'Cards Wallet', icon: CreditCardIcon },
+                  { id: 'qr', label: 'QR Payments', icon: QrCode },
+                  { id: 'profile', label: 'Profile', icon: User }
+                ].map(item => {
+                  const Icon = item.icon;
+                  const isActive = currentTab === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      onClick={() => setCurrentTab(item.id)}
+                      className={`w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-xs font-bold transition-all ${
+                        isActive 
+                          ? 'bg-[#1A1A1A] text-white shadow-sm' 
+                          : 'text-[#6B7280] hover:bg-[#F3F4F6] hover:text-[#1A1A1A]'
+                      }`}
+                    >
+                      <Icon className="w-4 h-4" />
+                      {item.label}
+                    </button>
+                  );
+                })}
+              </nav>
+            </div>
+
+            <div className="space-y-3 pt-4 border-t border-[#E5E7EB]">
+              <div className="flex justify-between items-center">
+                <button
+                  onClick={toggleTheme}
+                  className="p-2.5 rounded-xl bg-white border border-[#E5E7EB] text-[#6B7280] hover:text-[#1A1A1A] shadow-sm transition-all"
+                >
+                  {darkMode ? <Sun className="w-4 h-4 text-amber-500" /> : <Moon className="w-4 h-4 text-[#1A1A1A]" />}
+                </button>
+                <button
+                  onClick={handleLogout}
+                  className="text-xs font-bold text-[#E87A71] hover:underline"
+                >
+                  Log Out
+                </button>
+              </div>
+            </div>
+          </aside>
+
+          {/* Main Workspace Body */}
+          <main className="p-4 sm:p-6 lg:p-8 max-w-[1250px] mx-auto w-full pb-28 sm:pb-8">
+            {/* Header toolbar */}
+            <header className="flex justify-between items-center mb-6">
+              <div>
+                <h1 className="text-xl md:text-2xl font-bold text-[#1A1A1A] tracking-tight flex items-center gap-2">
+                  SimplePay Wallet
+                  {loading && <RefreshCw className="w-4 h-4 text-[#6B7280] animate-spin" />}
+                </h1>
+                <p className="text-xs md:text-sm text-[#6B7280] font-medium mt-0.5">
+                  Welcome back, <strong className="text-[#1A1A1A] font-semibold">{profile.full_name || user?.full_name || 'Prateek Singh'}</strong>
+                </p>
+              </div>
+
+              <div className="flex items-center gap-2 md:gap-3">
+                <button
+                  onClick={refreshData}
+                  className="p-2.5 rounded-xl bg-white border border-[#E5E7EB] hover:bg-gray-50 transition-all text-[#6B7280] shadow-sm"
+                  title="Refresh Dashboard"
+                >
+                  <RefreshCw className="w-4 h-4" />
+                </button>
+
+                {/* Notification Bell */}
+                <div className="relative">
+                  <button
+                    onClick={() => setShowNotifications(!showNotifications)}
+                    className="p-2.5 rounded-xl bg-white border border-[#E5E7EB] hover:bg-gray-50 transition-all text-[#6B7280] shadow-sm relative"
+                    title="Notifications"
+                  >
+                    <Bell className="w-4 h-4 text-[#1A1A1A]" />
+                    {notifications.some(n => !n.read) && (
+                      <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-[#E87A71] rounded-full" />
+                    )}
+                  </button>
+
+                  <AnimatePresence>
+                    {showNotifications && (
+                      <motion.div
+                        initial={{ opacity: 0, y: 10, scale: 0.95 }}
+                        animate={{ opacity: 1, y: 0, scale: 1 }}
+                        exit={{ opacity: 0, y: 10, scale: 0.95 }}
+                        className="absolute right-0 mt-2 w-72 bg-white border border-[#E5E7EB] rounded-2xl shadow-xl z-[110] p-4 space-y-3 max-h-96 overflow-y-auto"
+                      >
+                        <div className="flex justify-between items-center border-b border-[#E5E7EB] pb-2">
+                          <span className="text-[10px] font-bold uppercase tracking-wider text-[#6B7280]">Notifications</span>
+                          <button
+                            onClick={() => setNotifications(prev => prev.map(n => ({ ...n, read: true })))}
+                            className="text-[10px] font-bold text-[#1A1A1A] hover:underline"
+                          >
+                            Mark all read
+                          </button>
+                        </div>
+                        {notifications.length === 0 ? (
+                          <p className="text-xs text-[#6B7280] text-center py-4">No new notifications</p>
+                        ) : (
+                          <div className="space-y-2.5">
+                            {notifications.map(n => (
+                              <div key={n.id} className={`p-2.5 rounded-xl text-xs transition-colors ${n.read ? 'opacity-65' : 'bg-[#F7F6F3] font-medium border-l-2 border-[#1A1A1A]'}`}>
+                                <div className="flex justify-between items-start gap-1">
+                                  <span className="text-[#1A1A1A] font-semibold">{n.title}</span>
+                                  <span className="text-[8px] text-[#6B7280] font-normal">{n.time}</span>
+                                </div>
+                                <p className="text-[10px] text-[#6B7280] mt-0.5">{n.msg}</p>
+                              </div>
+                            ))}
+                          </div>
+                        )}
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
+              </div>
+            </header>
+
+            {/* Tab views layout with animation */}
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={currentTab}
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -10 }}
+                transition={{ duration: 0.15 }}
+              >
+                {currentTab === 'dashboard' && (
+                  <DashboardView
+                    stats={stats}
+                    payments={payments}
+                    profile={profile}
+                    setCurrentTab={setCurrentTab}
+                    setSelectedReceipt={setSelectedReceipt}
+                    triggerSeed={async () => {
+                      setLoading(true);
+                      await fetch('/api/proxy/seed', {
+                        method: 'POST',
+                        headers: { 'Authorization': `Bearer ${token}` }
+                      });
+                      await refreshData();
+                    }}
+                    walletBalance={walletBalance}
+                    setWalletBalance={setWalletBalance}
+                    linkedBanks={linkedBanks}
+                    addTransaction={addTransaction}
+                    setNotifications={setNotifications}
+                    coupons={coupons}
+                    showSummaryGauge={true}
+                  />
+                )}
+                
+                {currentTab === 'send' && (
+                  <SendMoneyView
+                    token={token}
+                    profile={profile}
+                    onSuccess={() => {
+                      setCurrentTab('dashboard');
+                      refreshData();
+                    }}
+                    favorites={favorites}
+                    setFavorites={setFavorites}
+                    contacts={contacts}
+                    setContacts={setContacts}
+                    pendingRequests={pendingRequests}
+                    setPendingRequests={setPendingRequests}
+                    walletBalance={walletBalance}
+                    setWalletBalance={setWalletBalance}
+                    addTransaction={addTransaction}
+                    setNotifications={setNotifications}
+                    appSettings={appSettings}
+                  />
+                )}
+
+                {currentTab === 'bills' && (
+                  <BillsView
+                    walletBalance={walletBalance}
+                    setWalletBalance={setWalletBalance}
+                    addTransaction={addTransaction}
+                    setNotifications={setNotifications}
+                  />
+                )}
+
+                {currentTab === 'history' && (
+                  <HistoryView
+                    token={token}
+                    payments={payments}
+                    setSelectedReceipt={setSelectedReceipt}
+                    refreshData={refreshData}
+                  />
+                )}
+
+                {currentTab === 'cards' && (
+                  <CardsView
+                    token={token}
+                    cards={cards}
+                    profile={profile}
+                    refreshData={refreshData}
+                    linkedBanks={linkedBanks}
+                    setLinkedBanks={setLinkedBanks}
+                    setNotifications={setNotifications}
+                  />
+                )}
+
+                {currentTab === 'qr' && (
+                  <QrView
+                    profile={profile}
+                    onScanSuccess={(payload) => {
+                      setCurrentTab('dashboard');
+                      setShowChargeModal(true);
+                      setTimeout(() => {
+                        document.getElementById('charge_customer').value = payload.merchant_name || '';
+                        document.getElementById('charge_amount').value = payload.amount || '0';
+                        document.getElementById('charge_desc').value = `[QR Scan] ${payload.description || ''}`;
+                      }, 100);
+                    }}
+                  />
+                )}
+
+                {currentTab === 'profile' && (
+                  <ProfileView
+                    token={token}
+                    profile={profile}
+                    refreshData={refreshData}
+                    securitySettings={securitySettings}
+                    setSecuritySettings={setSecuritySettings}
+                    appSettings={appSettings}
+                    setAppSettings={setAppSettings}
+                    darkMode={darkMode}
+                    toggleTheme={toggleTheme}
+                  />
+                )}
+              </motion.div>
+            </AnimatePresence>
+          </main>
+
+          {/* Bottom Navigation - Mobile Responsive View */}
+          <nav className="fixed bottom-0 left-0 right-0 bg-white border-t border-[#E5E7EB] flex justify-around items-center py-2.5 sm:hidden z-50 rounded-t-2xl shadow-lg">
             {[
-              { id: 'dashboard', label: 'Dashboard', icon: Wallet },
-              { id: 'send', label: 'Send Money', icon: Send },
-              { id: 'bills', label: 'Pay Bills & Recharge', icon: Building },
+              { id: 'dashboard', label: 'Home', icon: Home },
               { id: 'history', label: 'History', icon: History },
-              { id: 'cards', label: 'Cards Wallet', icon: CreditCardIcon },
-              { id: 'qr', label: 'QR Payments', icon: QrCode },
+              { id: 'send', label: 'Action', icon: Plus, isFab: true },
+              { id: 'cards', label: 'Cards', icon: CreditCardIcon },
               { id: 'profile', label: 'Profile', icon: User }
             ].map(item => {
+              if (item.isFab) {
+                return (
+                  <button
+                    key={item.id}
+                    onClick={() => setShowChargeModal(true)}
+                    className="flex flex-col items-center relative -top-4 shrink-0"
+                  >
+                    <div className="w-12 h-12 rounded-full bg-[#1A1A1A] hover:bg-neutral-800 text-white flex items-center justify-center shadow-md border-4 border-[#F7F6F3] active:scale-95 transition-all">
+                      <Plus className="w-6 h-6" />
+                    </div>
+                  </button>
+                );
+              }
               const Icon = item.icon;
               const isActive = currentTab === item.id;
               return (
                 <button
                   key={item.id}
                   onClick={() => setCurrentTab(item.id)}
-                  className={`w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-bold transition-all duration-300 hover:scale-[1.02] active:scale-[0.98] ${
-                    isActive 
-                      ? 'bg-gradient-hero text-white shadow-lg shadow-glow-primary' 
-                      : 'text-slate-500 dark:text-slate-400 hover:bg-secondary/80 hover:text-slate-900 dark:hover:text-white'
+                  className={`flex flex-col items-center gap-0.5 text-[10px] font-medium transition-colors ${
+                    isActive ? 'text-[#1A1A1A]' : 'text-[#9CA3AF]'
                   }`}
                 >
-                  <Icon className="w-4.5 h-4.5" />
+                  <Icon className={`w-5 h-5 ${isActive ? 'text-[#1A1A1A]' : 'text-[#9CA3AF]'}`} />
                   {item.label}
                 </button>
               );
             })}
           </nav>
         </div>
-
-        <div className="space-y-4">
-
-
-          <div className="flex justify-between items-center">
-            <button
-              onClick={toggleTheme}
-              className="p-2.5 rounded-xl bg-secondary dark:bg-secondary/35 border border-border hover:opacity-90 hover:scale-105 active:scale-95 transition-all"
-            >
-              {darkMode ? <Sun className="w-4 h-4 text-amber-500" /> : <Moon className="w-4 h-4 text-indigo-500" />}
-            </button>
-            <button
-              onClick={handleLogout}
-              className="text-xs font-extrabold text-rose-500 hover:text-rose-600 hover:underline"
-            >
-              Log Out
-            </button>
-          </div>
-        </div>
-      </aside>
-
-      {/* Bottom Navigation - Mobile */}
-      <nav className="fixed bottom-4 left-4 right-4 bg-white/95 dark:bg-slate-900/95 border border-slate-200/50 dark:border-white/5 backdrop-blur-xl flex justify-around items-center py-2.5 sm:hidden z-50 rounded-3xl shadow-xl shadow-slate-950/10">
-        {[
-          { id: 'dashboard', label: 'Wallet', icon: Wallet },
-          { id: 'send', label: 'Send', icon: Send },
-          { id: 'bills', label: 'Bills', icon: Building },
-          { id: 'qr', label: 'Scan', icon: QrCode, isScannerButton: true },
-          { id: 'history', label: 'History', icon: History },
-          { id: 'cards', label: 'Cards', icon: CreditCardIcon },
-          { id: 'profile', label: 'Profile', icon: User }
-        ].map(item => {
-          if (item.isScannerButton) {
-            return (
-              <button
-                key={item.id}
-                onClick={() => setCurrentTab(item.id)}
-                className="flex flex-col items-center gap-1 text-[10px] font-bold relative -top-5 shrink-0"
-              >
-                <div className="w-12 h-12 rounded-full bg-gradient-hero text-white flex items-center justify-center shadow-lg shadow-glow-primary hover:scale-105 active:scale-95 transition-all border-4 border-slate-50 dark:border-slate-950">
-                  <QrCode className="w-5.5 h-5.5" />
-                </div>
-                <span className="text-[10px] font-extrabold text-blue-600 dark:text-blue-400 -mt-1.5">{item.label}</span>
-              </button>
-            );
-          }
-          const Icon = item.icon;
-          const isActive = currentTab === item.id;
-          return (
-            <button
-              key={item.id}
-              onClick={() => setCurrentTab(item.id)}
-              className={`flex flex-col items-center gap-0.5 text-[9px] font-bold ${
-                isActive ? 'text-blue-600 dark:text-blue-400' : 'text-slate-400 dark:text-slate-500'
-              }`}
-            >
-              <div className={`p-1.5 rounded-xl transition-all ${isActive ? 'bg-blue-600/10' : ''}`}>
-                <Icon className="w-4.5 h-4.5" />
-              </div>
-              {item.label}
-            </button>
-          );
-        })}
-      </nav>
-
-      {/* Main Container */}
-      <main className="p-4 sm:p-6 lg:p-8 max-w-[1250px] mx-auto w-full pb-28 sm:pb-8">
-        {/* Header toolbar */}
-        <header className="flex justify-between items-center mb-8">
-          <div>
-            <h1 className="text-xl md:text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight flex items-center gap-2">
-              User Center
-              {loading && <RefreshCw className="w-4.5 h-4.5 text-blue-500 animate-spin" />}
-            </h1>
-            <p className="text-xs md:text-sm text-slate-500 dark:text-slate-400">
-              Welcome back, <strong className="text-slate-700 dark:text-slate-200">{profile.full_name || user?.full_name}</strong>
-            </p>
-          </div>
-
-          <div className="flex items-center gap-2 md:gap-3">
-            <button
-              onClick={toggleTheme}
-              className="p-2.5 rounded-xl bg-card border border-border hover:bg-secondary transition-all sm:hidden text-slate-500 dark:text-slate-400 shadow-sm hover:scale-105 active:scale-95"
-              title="Toggle Theme"
-            >
-              {darkMode ? <Sun className="w-4 h-4 text-amber-500" /> : <Moon className="w-4 h-4 text-indigo-500" />}
-            </button>
-            <button
-              onClick={refreshData}
-              className="p-2.5 rounded-xl bg-card border border-border hover:bg-secondary transition-all text-slate-500 dark:text-slate-400 shadow-sm hover:scale-105 active:scale-95"
-              title="Refresh Dashboard"
-            >
-              <RefreshCw className="w-4 h-4" />
-            </button>
-
-            {/* Notification Bell */}
-            <div className="relative">
-              <button
-                onClick={() => setShowNotifications(!showNotifications)}
-                className="p-2.5 rounded-xl bg-card border border-border hover:bg-secondary transition-all text-slate-500 dark:text-slate-400 shadow-sm hover:scale-105 active:scale-95 relative"
-                title="Notifications"
-              >
-                <Bell className="w-4 h-4" />
-                {notifications.some(n => !n.read) && (
-                  <span className="absolute top-1.5 right-1.5 w-1.5 h-1.5 bg-rose-500 rounded-full animate-pulse shadow-glow-error" />
-                )}
-              </button>
-
-              <AnimatePresence>
-                {showNotifications && (
-                  <motion.div
-                    initial={{ opacity: 0, y: 10, scale: 0.95 }}
-                    animate={{ opacity: 1, y: 0, scale: 1 }}
-                    exit={{ opacity: 0, y: 10, scale: 0.95 }}
-                    className="absolute right-0 mt-2 w-72 bg-card border border-border rounded-2xl shadow-xl z-[110] p-4 space-y-3 max-h-96 overflow-y-auto backdrop-blur-xl"
-                  >
-                    <div className="flex justify-between items-center border-b border-border pb-2">
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Notifications</span>
-                      <button
-                        onClick={() => setNotifications(prev => prev.map(n => ({ ...n, read: true })))}
-                        className="text-[10px] font-bold text-indigo-500 hover:underline"
-                      >
-                        Mark all read
-                      </button>
-                    </div>
-                    {notifications.length === 0 ? (
-                      <p className="text-xs text-slate-400 text-center py-4">No new notifications</p>
-                    ) : (
-                      <div className="space-y-3">
-                        {notifications.map(n => (
-                          <div key={n.id} className={`p-2 rounded-xl text-xs transition-colors ${n.read ? 'opacity-65' : 'bg-secondary/40 font-semibold border-l-2 border-indigo-500'}`}>
-                            <div className="flex justify-between items-start gap-1">
-                              <span className="text-slate-800 dark:text-slate-200">{n.title}</span>
-                              <span className="text-[8px] text-slate-400 font-normal">{n.time}</span>
-                            </div>
-                            <p className="text-[10px] text-slate-400 font-normal mt-0.5">{n.msg}</p>
-                          </div>
-                        ))}
-                      </div>
-                    )}
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </div>
-
-            <button
-              onClick={handleLogout}
-              className="p-2.5 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-500 hover:bg-rose-500/20 hover:scale-105 active:scale-95 transition-all sm:hidden"
-              title="Log Out"
-            >
-              <LogOut className="w-4 h-4" />
-            </button>
-            <button
-              onClick={() => setShowChargeModal(true)}
-              className="flex items-center gap-2 px-3.5 py-2.5 md:px-5 bg-gradient-to-tr from-indigo-600 to-pink-600 hover:opacity-95 text-white font-bold rounded-2xl shadow-lg shadow-glow-primary hover:scale-[1.03] active:scale-[0.97] transition-all duration-300 text-xs md:text-sm"
-            >
-              <Plus className="w-4 h-4" />
-              <span className="hidden sm:inline">Process Charge</span>
-              <span className="sm:hidden">Charge</span>
-            </button>
-          </div>
-        </header>
-
-        {/* Tab views layout with animation */}
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={currentTab}
-            initial={{ opacity: 0, y: 15 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -15 }}
-            transition={{ duration: 0.2 }}
-          >
-            {currentTab === 'dashboard' && (
-              <DashboardView
-                stats={stats}
-                payments={payments}
-                profile={profile}
-                setCurrentTab={setCurrentTab}
-                setSelectedReceipt={setSelectedReceipt}
-                triggerSeed={async () => {
-                  setLoading(true);
-                  await fetch('/api/proxy/seed', {
-                    method: 'POST',
-                    headers: { 'Authorization': `Bearer ${token}` }
-                  });
-                  await refreshData();
-                }}
-                walletBalance={walletBalance}
-                setWalletBalance={setWalletBalance}
-                linkedBanks={linkedBanks}
-                addTransaction={addTransaction}
-                setNotifications={setNotifications}
-                coupons={coupons}
-              />
-            )}
-            
-            {currentTab === 'send' && (
-              <SendMoneyView
-                token={token}
-                profile={profile}
-                onSuccess={() => {
-                  setCurrentTab('dashboard');
-                  refreshData();
-                }}
-                favorites={favorites}
-                setFavorites={setFavorites}
-                contacts={contacts}
-                setContacts={setContacts}
-                pendingRequests={pendingRequests}
-                setPendingRequests={setPendingRequests}
-                walletBalance={walletBalance}
-                setWalletBalance={setWalletBalance}
-                addTransaction={addTransaction}
-                setNotifications={setNotifications}
-                appSettings={appSettings}
-              />
-            )}
-
-            {currentTab === 'bills' && (
-              <BillsView
-                walletBalance={walletBalance}
-                setWalletBalance={setWalletBalance}
-                addTransaction={addTransaction}
-                setNotifications={setNotifications}
-              />
-            )}
-
-            {currentTab === 'history' && (
-              <HistoryView
-                token={token}
-                payments={payments}
-                setSelectedReceipt={setSelectedReceipt}
-                refreshData={refreshData}
-              />
-            )}
-
-            {currentTab === 'cards' && (
-              <CardsView
-                token={token}
-                cards={cards}
-                profile={profile}
-                refreshData={refreshData}
-                linkedBanks={linkedBanks}
-                setLinkedBanks={setLinkedBanks}
-                setNotifications={setNotifications}
-              />
-            )}
-
-            {currentTab === 'qr' && (
-              <QrView
-                profile={profile}
-                onScanSuccess={(payload) => {
-                  setCurrentTab('dashboard');
-                  setShowChargeModal(true);
-                  setTimeout(() => {
-                    document.getElementById('charge_customer').value = payload.merchant_name || '';
-                    document.getElementById('charge_amount').value = payload.amount || '0';
-                    document.getElementById('charge_desc').value = `[QR Scan] ${payload.description || ''}`;
-                  }, 100);
-                }}
-              />
-            )}
-
-            {currentTab === 'profile' && (
-              <ProfileView
-                token={token}
-                profile={profile}
-                refreshData={refreshData}
-                securitySettings={securitySettings}
-                setSecuritySettings={setSecuritySettings}
-                appSettings={appSettings}
-                setAppSettings={setAppSettings}
-                darkMode={darkMode}
-                toggleTheme={toggleTheme}
-              />
-            )}
-          </motion.div>
-        </AnimatePresence>
-      </main>
+      )}
 
       {/* Modal: Process Payment */}
       <AnimatePresence>
         {showChargeModal && (
-          <div className="fixed inset-0 bg-slate-950/40 dark:bg-slate-950/60 backdrop-blur-md flex items-center justify-center px-4 py-8 z-[100]">
+          <div className="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center px-4 py-8 z-[100]">
             <motion.div
               initial={{ scale: 0.95, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.95, opacity: 0 }}
-              className="w-full max-w-md bg-white dark:bg-slate-900 rounded-[32px] overflow-hidden border border-slate-200/50 dark:border-white/5 shadow-2xl"
+              className="w-full max-w-md bg-white rounded-[20px] overflow-hidden border border-[#E5E7EB] shadow-2xl"
             >
-              <div className="p-6 border-b border-slate-100 dark:border-white/5 flex justify-between items-center">
+              <div className="p-6 border-b border-[#E5E7EB] flex justify-between items-center">
                 <div className="flex items-center gap-2">
-                  <h3 className="font-extrabold text-base tracking-tight">Process Instant Charge</h3>
-                  {stripe ? (
-                    <span className="text-[9px] bg-emerald-500/10 text-emerald-500 px-2 py-0.5 rounded-full font-bold uppercase tracking-wider">Stripe Live</span>
-                  ) : (
-                    <span className="text-[9px] bg-amber-500/10 text-amber-500 px-2 py-0.5 rounded-full font-bold uppercase tracking-wider">Stripe Mock Mode</span>
-                  )}
+                  <h3 className="font-bold text-base text-[#1A1A1A]">Process Instant Charge</h3>
                 </div>
-                <button onClick={() => setShowChargeModal(false)} className="text-slate-400 hover:text-slate-600 font-semibold text-lg">&times;</button>
+                <button onClick={() => setShowChargeModal(false)} className="text-[#9CA3AF] hover:text-[#1A1A1A] font-semibold text-lg">&times;</button>
               </div>
 
               <form onSubmit={handleInitiateCharge}>
                 <div className="p-6 space-y-4">
                   <div>
-                    <label className="block text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-2">Customer / Business Name</label>
-                    <input id="charge_customer" type="text" className="w-full bg-slate-100/50 dark:bg-slate-800/40 border border-slate-200/50 dark:border-slate-800 rounded-2xl px-4 py-3 text-sm focus:outline-none focus:border-blue-500" placeholder="e.g. Acme Corp" required />
+                    <label className="block text-xs font-semibold text-[#6B7280] uppercase tracking-wider mb-2">Customer / Business Name</label>
+                    <input id="charge_customer" type="text" className="w-full bg-[#F7F6F3] border border-[#E5E7EB] rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-[#1A1A1A] text-[#1A1A1A]" placeholder="e.g. Acme Corp" required />
                   </div>
 
                   <div className="grid grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-2">Amount</label>
-                      <input id="charge_amount" type="number" step="0.01" className="w-full bg-slate-100/50 dark:bg-slate-800/40 border border-slate-200/50 dark:border-slate-800 rounded-2xl px-4 py-3 text-sm focus:outline-none focus:border-blue-500" defaultValue="0.00" required />
+                      <label className="block text-xs font-semibold text-[#6B7280] uppercase tracking-wider mb-2">Amount</label>
+                      <input id="charge_amount" type="number" step="0.01" className="w-full bg-[#F7F6F3] border border-[#E5E7EB] rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-[#1A1A1A] text-[#1A1A1A]" defaultValue="0.00" required />
                     </div>
                     <div>
-                      <label className="block text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-2">Currency</label>
-                      <select id="charge_currency" defaultValue={appSettings?.currency || 'INR'} key={appSettings?.currency || 'INR'} className="w-full bg-slate-100/50 dark:bg-slate-800/40 border border-slate-200/50 dark:border-slate-800 rounded-2xl px-4 py-3 text-sm focus:outline-none focus:border-blue-500">
+                      <label className="block text-xs font-semibold text-[#6B7280] uppercase tracking-wider mb-2">Currency</label>
+                      <select id="charge_currency" defaultValue={appSettings?.currency || 'INR'} key={appSettings?.currency || 'INR'} className="w-full bg-[#F7F6F3] border border-[#E5E7EB] rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-[#1A1A1A] text-[#1A1A1A]">
                         <option value="INR">INR (₹)</option>
                         <option value="USD">USD ($)</option>
                         <option value="EUR">EUR (€)</option>
@@ -1069,21 +1417,14 @@ export default function App() {
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-2">Credit Card Details (PCI Secure Input)</label>
-                    <div className="w-full bg-slate-100/50 dark:bg-slate-800/40 border border-slate-200/50 dark:border-slate-800 rounded-2xl px-4 py-3 text-sm focus:outline-none">
-                      <div id="card-element"></div>
-                    </div>
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-2">Description / Invoice Ref</label>
-                    <input id="charge_desc" type="text" className="w-full bg-slate-100/50 dark:bg-slate-800/40 border border-slate-200/50 dark:border-slate-800 rounded-2xl px-4 py-3 text-sm focus:outline-none focus:border-blue-500" placeholder="e.g. SaaS Subscription" />
+                    <label className="block text-xs font-semibold text-[#6B7280] uppercase tracking-wider mb-2">Description / Invoice Ref</label>
+                    <input id="charge_desc" type="text" className="w-full bg-[#F7F6F3] border border-[#E5E7EB] rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-[#1A1A1A] text-[#1A1A1A]" placeholder="e.g. SaaS Subscription" />
                   </div>
                 </div>
 
-                <div className="p-6 bg-slate-50 dark:bg-slate-900/50 border-t border-slate-100 dark:border-white/5 flex justify-end gap-3">
-                  <button type="button" onClick={() => setShowChargeModal(false)} className="px-4 py-2 text-xs font-bold text-slate-500 hover:text-slate-800">Cancel</button>
-                  <button type="submit" className="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-xl shadow-lg shadow-blue-500/10">Authorize Charge</button>
+                <div className="p-6 bg-[#F7F6F3] border-t border-[#E5E7EB] flex justify-end gap-3">
+                  <button type="button" onClick={() => setShowChargeModal(false)} className="px-4 py-2 text-xs font-semibold text-[#6B7280] hover:text-[#1A1A1A]">Cancel</button>
+                  <button type="submit" className="px-5 py-2.5 bg-[#1A1A1A] hover:bg-neutral-800 text-white text-xs font-semibold rounded-full shadow-sm">Authorize Charge</button>
                 </div>
               </form>
             </motion.div>
@@ -1094,53 +1435,37 @@ export default function App() {
       {/* 4-Digit Security OTP Modal for Charge Authorization */}
       <AnimatePresence>
         {showChargeOtpModal && pendingChargeData && (
-          <div className="fixed inset-0 bg-slate-950/60 backdrop-blur-md flex items-center justify-center p-4 z-[110]">
+          <div className="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center p-4 z-[110]">
             <motion.div
-              initial={{ scale: 0.9, opacity: 0, y: 20 }}
-              animate={{ scale: 1, opacity: 1, y: 0 }}
-              exit={{ scale: 0.9, opacity: 0, y: 20 }}
-              className="w-full max-w-md bg-white dark:bg-slate-900 rounded-[32px] overflow-hidden border border-slate-200/50 dark:border-white/10 shadow-2xl p-6 sm:p-8 space-y-6 relative"
+              initial={{ scale: 0.9, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.9, opacity: 0 }}
+              className="w-full max-w-md bg-white rounded-[20px] overflow-hidden border border-[#E5E7EB] shadow-2xl p-6 space-y-6 relative"
             >
               <div className="text-center space-y-2">
-                <div className="w-14 h-14 bg-gradient-to-tr from-indigo-600 to-pink-600 rounded-2xl flex items-center justify-center mx-auto text-white shadow-lg shadow-indigo-500/20">
-                  <Shield className="w-7 h-7" />
+                <div className="w-12 h-12 bg-[#1A1A1A] rounded-full flex items-center justify-center mx-auto text-white shadow-sm">
+                  <Shield className="w-6 h-6" />
                 </div>
-                <h3 className="text-xl font-extrabold text-slate-900 dark:text-white">Authorize Charge OTP</h3>
-                <p className="text-xs text-slate-500 dark:text-slate-400">
-                  Enter the 4-digit security code to confirm authorization of this transaction charge.
+                <h3 className="text-lg font-bold text-[#1A1A1A]">Authorize Charge OTP</h3>
+                <p className="text-xs text-[#6B7280]">
+                  Enter the 4-digit security code to confirm transaction authorization.
                 </p>
               </div>
 
-              <div className="p-3.5 bg-indigo-500/10 border border-indigo-500/20 rounded-2xl flex items-center gap-3">
-                <Bell className="w-5 h-5 text-indigo-600 dark:text-indigo-400 shrink-0 animate-bounce" />
-                <div className="text-xs font-semibold text-indigo-900 dark:text-indigo-200">
+              <div className="p-3 bg-[#F7F6F3] border border-[#E5E7EB] rounded-xl flex items-center gap-3">
+                <Bell className="w-4 h-4 text-[#1A1A1A] shrink-0" />
+                <div className="text-xs font-medium text-[#1A1A1A]">
                   {chargeResendNotice}
-                </div>
-              </div>
-
-              <div className="p-4 bg-slate-50 dark:bg-slate-800/40 rounded-2xl border border-slate-200/50 dark:border-white/5 space-y-2">
-                <div className="flex justify-between items-center text-xs">
-                  <span className="text-slate-500 dark:text-slate-400 font-medium">Charge Amount:</span>
-                  <span className="font-extrabold text-slate-900 dark:text-white text-sm">
-                    {formatCurrency(pendingChargeData.amount, pendingChargeData.currency)}
-                  </span>
-                </div>
-                <div className="flex justify-between items-center text-xs">
-                  <span className="text-slate-500 dark:text-slate-400 font-medium">Customer / Business:</span>
-                  <span className="font-bold text-slate-800 dark:text-slate-200">{pendingChargeData.customerName}</span>
                 </div>
               </div>
 
               <form onSubmit={handleExecuteChargeWithOtp} className="space-y-4">
                 <div>
-                  <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest text-center mb-2">
-                    Enter 4-Digit Security OTP
-                  </label>
                   <input
                     type="text"
                     maxLength={4}
                     autoFocus
-                    className="w-full bg-slate-100 dark:bg-slate-800/60 border border-slate-300 dark:border-slate-700 rounded-2xl px-4 py-3.5 text-center text-2xl font-black tracking-[0.8em] text-slate-900 dark:text-white focus:outline-none focus:border-indigo-500 transition-all font-mono"
+                    className="w-full bg-[#F7F6F3] border border-[#E5E7EB] rounded-xl px-4 py-3 text-center text-2xl font-bold tracking-[0.6em] text-[#1A1A1A] focus:outline-none focus:border-[#1A1A1A]"
                     placeholder="••••"
                     value={enteredChargeOtp}
                     onChange={e => setEnteredChargeOtp(e.target.value.replace(/\D/g, '').slice(0, 4))}
@@ -1149,27 +1474,10 @@ export default function App() {
                 </div>
 
                 {chargeOtpError && (
-                  <div className="p-3 bg-red-500/10 border border-red-500/20 text-red-600 dark:text-red-400 rounded-xl text-xs text-center font-semibold">
+                  <div className="p-3 bg-red-50 border border-red-200 text-[#E87A71] rounded-xl text-xs text-center font-medium">
                     {chargeOtpError}
                   </div>
                 )}
-
-                <div className="flex items-center justify-between text-xs pt-1">
-                  <span className="text-slate-400">Didn't receive code?</span>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      const newCode = Math.floor(1000 + Math.random() * 9000).toString();
-                      setChargeOtpCode(newCode);
-                      setEnteredChargeOtp('');
-                      setChargeOtpError('');
-                      setChargeResendNotice(`📱 New SMS Code Sent: ${newCode}`);
-                    }}
-                    className="font-bold text-indigo-600 dark:text-indigo-400 hover:underline flex items-center gap-1"
-                  >
-                    Resend New OTP 🔄
-                  </button>
-                </div>
 
                 <div className="grid grid-cols-2 gap-3 pt-2">
                   <button
@@ -1179,16 +1487,16 @@ export default function App() {
                       setEnteredChargeOtp('');
                       setChargeOtpError('');
                     }}
-                    className="py-3 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 font-bold text-xs rounded-2xl transition-all"
+                    className="py-2.5 bg-[#F7F6F3] text-[#1A1A1A] font-semibold text-xs rounded-full border border-[#E5E7EB]"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
                     disabled={loading || enteredChargeOtp.length !== 4}
-                    className="py-3 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white font-bold text-xs rounded-2xl shadow-lg shadow-indigo-500/20 transition-all flex items-center justify-center gap-1.5"
+                    className="py-2.5 bg-[#1A1A1A] hover:bg-neutral-800 disabled:opacity-50 text-white font-semibold text-xs rounded-full shadow-sm"
                   >
-                    {loading ? <RefreshCw className="w-4 h-4 animate-spin" /> : 'Authorize & Charge ⚡'}
+                    {loading ? <RefreshCw className="w-4 h-4 animate-spin mx-auto" /> : 'Authorize & Charge'}
                   </button>
                 </div>
               </form>
@@ -1200,100 +1508,78 @@ export default function App() {
       {/* Modal: Receipt View */}
       <AnimatePresence>
         {selectedReceipt && (
-          <div className="fixed inset-0 bg-slate-950/40 dark:bg-slate-950/60 backdrop-blur-md flex items-center justify-center px-4 py-8 z-[100]">
+          <div className="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center px-4 py-8 z-[100]">
             <motion.div
               initial={{ scale: 0.95, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.95, opacity: 0 }}
-              className="w-full max-w-sm bg-white dark:bg-slate-900 rounded-[32px] overflow-hidden border border-slate-200/50 dark:border-white/5 shadow-2xl relative"
+              className="w-full max-w-sm bg-white rounded-[20px] overflow-hidden border border-[#E5E7EB] shadow-2xl p-6 space-y-4"
             >
-              {/* Receipt Visual Top */}
-              <div className="bg-gradient-to-tr from-blue-600 to-indigo-600 px-6 py-8 text-center text-white relative">
-                <div className="w-12 h-12 bg-white/20 rounded-full flex items-center justify-center mx-auto mb-4 border border-white/20">
-                  <Wallet className="w-5 h-5 text-white" />
-                </div>
-                <div className="text-xs uppercase font-extrabold tracking-widest text-blue-200">Payment receipt</div>
-                <div className="text-3xl font-extrabold mt-1">
-                  {formatCurrency(selectedReceipt.amount, selectedReceipt.currency)}
-                </div>
-                <div className="text-xs font-medium text-blue-100 mt-2 flex items-center justify-center gap-1.5">
-                  Reference ID: {selectedReceipt.transaction_id.slice(-8)}
-                  <button 
-                    onClick={() => {
-                      navigator.clipboard.writeText(selectedReceipt.transaction_id);
-                      alert("Transaction ID copied to clipboard!");
-                    }}
-                    className="p-1 rounded bg-white/10 hover:bg-white/20 transition-all"
-                    title="Copy Transaction ID"
-                  >
-                    <Copy className="w-3 h-3 text-white" />
-                  </button>
-                </div>
+              <div className="text-center space-y-1">
+                <div className="text-xs text-[#6B7280] font-medium uppercase tracking-wider">Transaction Receipt</div>
+                <div className="text-2xl font-bold text-[#1A1A1A]">{formatCurrency(selectedReceipt.amount, selectedReceipt.currency)}</div>
+                <div className="text-xs text-[#6B7280] font-medium">{selectedReceipt.customer_name}</div>
               </div>
 
-              {/* Receipt details */}
-              <div className="p-6 space-y-4 text-sm">
-                <div className="flex justify-between items-center">
-                  <span className="text-slate-400 font-semibold text-xs uppercase">Customer</span>
-                  <span className="text-slate-800 dark:text-slate-200 font-bold">{selectedReceipt.customer_name}</span>
+              <div className="space-y-2 pt-3 border-t border-[#E5E7EB]">
+                <div className="flex justify-between items-center text-xs">
+                  <span className="text-[#6B7280]">Transaction ID</span>
+                  <span className="font-mono font-medium text-[#1A1A1A]">{selectedReceipt.transaction_id}</span>
                 </div>
-                <div className="flex justify-between items-center">
-                  <span className="text-slate-400 font-semibold text-xs uppercase">Method</span>
-                  <span className="text-slate-800 dark:text-slate-200 font-bold">{selectedReceipt.payment_method}</span>
-                </div>
-                <div className="flex justify-between items-center">
-                  <span className="text-slate-400 font-semibold text-xs uppercase">Status</span>
-                  <span className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold ${
-                    selectedReceipt.status === 'SUCCESS' ? 'bg-emerald-500/10 text-emerald-500' :
-                    selectedReceipt.status === 'FAILED' ? 'bg-rose-500/10 text-rose-500' :
-                    selectedReceipt.status === 'REFUNDED' ? 'bg-sky-500/10 text-sky-500' : 'bg-amber-500/10 text-amber-500'
+                <div className="flex justify-between items-center text-xs">
+                  <span className="text-[#6B7280]">Status</span>
+                  <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                    selectedReceipt.status === 'SUCCESS' ? 'bg-[#2DB99D]/10 text-[#2DB99D]' : 'bg-[#E87A71]/10 text-[#E87A71]'
                   }`}>{selectedReceipt.status}</span>
                 </div>
-                <div className="flex justify-between items-center">
-                  <span className="text-slate-400 font-semibold text-xs uppercase">Date</span>
-                  <span className="text-slate-800 dark:text-slate-200 font-bold">{new Date(selectedReceipt.created_at).toLocaleString()}</span>
-                </div>
-
-                <div className="p-3 bg-slate-100/50 dark:bg-slate-800/40 rounded-xl text-xs font-medium border border-slate-100 dark:border-white/5">
-                  <div className="font-semibold text-slate-400 uppercase text-[9px] tracking-widest mb-1">Invoice Info</div>
-                  {selectedReceipt.description || 'Standard platform charge'}
-                </div>
               </div>
 
-              <div className="p-6 border-t border-slate-100 dark:border-white/5 flex gap-3 justify-center">
-                {selectedReceipt.status !== 'REFUNDED' && (
-                  <button
-                    onClick={async () => {
-                      if (!confirm('Issue refund?')) return;
-                      try {
-                        const res = await fetch(`/api/proxy/payments/${selectedReceipt.transaction_id}/refund`, {
-                          method: 'PUT',
-                          headers: { 'Authorization': `Bearer ${token}` }
-                        });
-                        if (res.ok) {
-                          alert('Refund issued');
-                          setSelectedReceipt(null);
-                          refreshData();
-                        }
-                      } catch(e){}
-                    }}
-                    className="flex-1 py-2.5 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-bold rounded-xl text-xs text-center border border-slate-200/50 dark:border-white/5"
-                  >
-                    Issue Refund
-                  </button>
-                )}
+              <div className="pt-4 border-t border-[#E5E7EB] flex justify-center">
                 <button
                   onClick={() => setSelectedReceipt(null)}
-                  className="flex-1 py-2.5 bg-blue-600 text-white font-bold rounded-xl text-xs text-center shadow-lg shadow-blue-500/10"
+                  className="w-full py-2.5 bg-[#1A1A1A] hover:bg-neutral-800 text-white font-semibold rounded-full text-xs shadow-sm"
                 >
-                  Done
+                  Close Receipt
                 </button>
               </div>
             </motion.div>
           </div>
         )}
       </AnimatePresence>
+    </div>
+  );
+}
 
+// Phone Bottom Navigation Bar Component
+function PhoneBottomBar({ currentTab, setCurrentTab, setShowChargeModal }) {
+  return (
+    <div className="bg-white border-t border-[#E5E7EB] py-2.5 px-6 flex justify-between items-center rounded-t-2xl shadow-md absolute bottom-0 left-0 right-0 z-40">
+      <button onClick={() => setCurrentTab('dashboard')} className={`flex flex-col items-center gap-0.5 text-[10px] font-medium ${currentTab === 'dashboard' ? 'text-[#1A1A1A]' : 'text-[#9CA3AF]'}`}>
+        <Home className={`w-5 h-5 ${currentTab === 'dashboard' ? 'text-[#1A1A1A]' : 'text-[#9CA3AF]'}`} />
+        <span>Home</span>
+      </button>
+
+      <button onClick={() => setCurrentTab('history')} className={`flex flex-col items-center gap-0.5 text-[10px] font-medium ${currentTab === 'history' ? 'text-[#1A1A1A]' : 'text-[#9CA3AF]'}`}>
+        <History className={`w-5 h-5 ${currentTab === 'history' ? 'text-[#1A1A1A]' : 'text-[#9CA3AF]'}`} />
+        <span>History</span>
+      </button>
+
+      {/* Floating Plus (+) Action Button */}
+      <button onClick={() => setShowChargeModal(true)} className="flex flex-col items-center relative -top-3 shrink-0">
+        <div className="w-12 h-12 rounded-full bg-[#1A1A1A] text-white flex items-center justify-center shadow-md hover:bg-neutral-800 transition-all border-4 border-[#F7F6F3]">
+          <Plus className="w-6 h-6" />
+        </div>
+      </button>
+
+      <button onClick={() => setCurrentTab('cards')} className={`flex flex-col items-center gap-0.5 text-[10px] font-medium ${currentTab === 'cards' ? 'text-[#1A1A1A]' : 'text-[#9CA3AF]'}`}>
+        <CreditCardIcon className={`w-5 h-5 ${currentTab === 'cards' ? 'text-[#1A1A1A]' : 'text-[#9CA3AF]'}`} />
+        <span>Cards</span>
+      </button>
+
+      <button onClick={() => setCurrentTab('profile')} className={`flex flex-col items-center gap-0.5 text-[10px] font-medium ${currentTab === 'profile' ? 'text-[#1A1A1A]' : 'text-[#9CA3AF]'}`}>
+        <User className={`w-5 h-5 ${currentTab === 'profile' ? 'text-[#1A1A1A]' : 'text-[#9CA3AF]'}`} />
+        <span>Profile</span>
+      </button>
     </div>
   );
 }
@@ -1301,6 +1587,66 @@ export default function App() {
 // Icons placeholders
 function CreditCardIcon(props) {
   return <Wallet {...props} />;
+}
+
+// Stacked Credit Cards Graphic matching reference image
+function StackedCardsGraphic() {
+  return (
+    <div className="relative w-24 h-16 shrink-0 pointer-events-none select-none">
+      {/* Back Teal Card */}
+      <div 
+        className="absolute top-0 right-3 w-16 h-11 rounded-xl shadow-sm transform -rotate-12 flex flex-col justify-between p-1.5"
+        style={{ background: 'linear-gradient(135deg, #2DB99D 0%, #1FA388 100%)' }}
+      >
+        <div className="w-2.5 h-2 rounded bg-white/40" />
+        <div className="w-5 h-1.5 rounded bg-white/50" />
+      </div>
+      {/* Front Tan Card */}
+      <div 
+        className="absolute top-2.5 right-0 w-16 h-11 rounded-xl shadow-md transform rotate-6 flex flex-col justify-between p-1.5 border border-amber-200/40"
+        style={{ background: 'linear-gradient(135deg, #EAD8B7 0%, #D4B986 100%)' }}
+      >
+        <div className="flex justify-between items-center">
+          <div className="w-2.5 h-2 rounded bg-amber-900/30" />
+          <div className="w-2 h-2 rounded-full bg-amber-900/20" />
+        </div>
+        <div className="flex justify-between items-end">
+          <div className="w-6 h-1 rounded bg-amber-900/40" />
+          <div className="w-2.5 h-2.5 rounded-full bg-amber-800/30" />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// Summary Net Balance Half-Doughnut Gauge Chart
+function SummaryGaugeChart({ netBalance = "25,049.20" }) {
+  return (
+    <div className="relative flex flex-col items-center justify-center w-32 h-20 shrink-0">
+      <svg className="w-28 h-16 overflow-visible" viewBox="0 0 100 55">
+        {/* Background Arc (Expense - Tan #EAD8B7) */}
+        <path
+          d="M 10 50 A 40 40 0 0 1 90 50"
+          fill="none"
+          stroke="#EAD8B7"
+          strokeWidth="9"
+          strokeLinecap="round"
+        />
+        {/* Soft Green Arc (Income - #2DB99D) */}
+        <path
+          d="M 10 50 A 40 40 0 0 1 70 16"
+          fill="none"
+          stroke="#2DB99D"
+          strokeWidth="9"
+          strokeLinecap="round"
+        />
+      </svg>
+      <div className="absolute top-5 text-center">
+        <div className="text-[9px] font-medium text-[#6B7280]">Net Balance</div>
+        <div className="text-xs font-bold text-[#1A1A1A]">₹{netBalance}</div>
+      </div>
+    </div>
+  );
 }
 
 // --- SUB-VIEWS ---
@@ -1317,45 +1663,18 @@ function DashboardView({
   linkedBanks,
   addTransaction,
   setNotifications,
-  coupons
+  coupons,
+  showSummaryGauge = true
 }) {
   const [showAddModal, setShowAddModal] = useState(false);
   const [showWithdrawModal, setShowWithdrawModal] = useState(false);
   const [addAmount, setAddAmount] = useState('');
   const [withdrawAmount, setWithdrawAmount] = useState('');
   const [selectedBank, setSelectedBank] = useState(linkedBanks[0]?.name || 'Chase Bank');
-  const [copiedCoupon, setCopiedCoupon] = useState('');
+  const [showBalance, setShowBalance] = useState(true);
 
-  // Calculate spending analytics categories dynamically from success transactions
-  const categoryStats = React.useMemo(() => {
-    let transfers = 0;
-    let utilities = 0;
-    let deposits = 0;
-    let others = 0;
-    
-    payments.forEach(p => {
-      if (p.status !== 'SUCCESS') return;
-      const desc = (p.description || '').toLowerCase();
-      const method = (p.payment_method || '').toLowerCase();
-      if (method.includes('transfer') || desc.includes('transfer') || desc.includes('pay to')) {
-        transfers += p.amount;
-      } else if (method.includes('wallet') || desc.includes('bill') || desc.includes('recharge')) {
-        utilities += p.amount;
-      } else if (desc.includes('top-up') || desc.includes('deposit') || desc.includes('added')) {
-        deposits += p.amount;
-      } else {
-        others += p.amount;
-      }
-    });
-    
-    const total = transfers + utilities + deposits + others || 1;
-    return {
-      transfers: { val: transfers, pct: Math.min(100, Math.round((transfers / total) * 100)) },
-      utilities: { val: utilities, pct: Math.min(100, Math.round((utilities / total) * 100)) },
-      deposits: { val: deposits, pct: Math.min(100, Math.round((deposits / total) * 100)) },
-      others: { val: others, pct: Math.min(100, Math.round((others / total) * 100)) }
-    };
-  }, [payments]);
+  // Use payments array or reference default payments
+  const displayPayments = payments && payments.length > 0 ? payments : REFERENCE_DEFAULT_PAYMENTS;
 
   const handleAddFunds = (e) => {
     e.preventDefault();
@@ -1366,14 +1685,14 @@ function DashboardView({
     addTransaction({
       customer_name: "Wallet Deposit",
       amount: amt,
-      currency: "USD",
+      currency: "INR",
       payment_method: "Bank Account",
       description: `Deposit from ${selectedBank}`,
       status: "SUCCESS"
     });
     
     setNotifications(prev => [
-      { id: Date.now(), title: 'Funds Deposited 💰', msg: `$${amt.toFixed(2)} added to your wallet from ${selectedBank}.`, time: new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}), read: false },
+      { id: Date.now(), title: 'Funds Deposited 💰', msg: `₹${amt.toFixed(2)} added to your wallet.`, time: 'Just now', read: false },
       ...prev
     ]);
     
@@ -1381,297 +1700,190 @@ function DashboardView({
     setAddAmount('');
   };
 
-  const handleWithdrawFunds = (e) => {
-    e.preventDefault();
-    const amt = parseFloat(withdrawAmount);
-    if (!amt || amt <= 0) return;
-    if (amt > walletBalance) {
-      alert("Insufficient wallet balance.");
-      return;
-    }
-    
-    setWalletBalance(prev => prev - amt);
-    addTransaction({
-      customer_name: "Wallet Withdrawal",
-      amount: amt,
-      currency: "USD",
-      payment_method: "Bank Account",
-      description: `Withdrawal to ${selectedBank}`,
-      status: "SUCCESS"
-    });
-    
-    setNotifications(prev => [
-      { id: Date.now(), title: 'Withdrawal Successful 💸', msg: `$${amt.toFixed(2)} withdrawn to ${selectedBank}.`, time: new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}), read: false },
-      ...prev
-    ]);
-    
-    setShowWithdrawModal(false);
-    setWithdrawAmount('');
-  };
-
-  const copyCouponCode = (code) => {
-    navigator.clipboard.writeText(code);
-    setCopiedCoupon(code);
-    setTimeout(() => setCopiedCoupon(''), 2000);
-  };
-
   return (
-    <div className="space-y-6 lg:space-y-8">
-      {/* Grid container: changes to 2-column on desktop (> 1024px) */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
-        {/* Left Side: Balance cards + KPI Cards Row */}
-        <div className="lg:col-span-5 space-y-6">
-          
-          {/* Card: Digital Wallet Balance (Restyled to Premium Black Mastercard Hero Card) */}
-          <div className="bg-gradient-to-tr from-neutral-950 via-neutral-900 to-neutral-800 border border-neutral-700/50 rounded-[24px] p-6 text-white shadow-xl relative overflow-hidden flex flex-col justify-between min-h-[220px]">
-            {/* Iridescent gloss glare */}
-            <div className="absolute inset-0 bg-gradient-to-tr from-transparent via-white/[0.02] to-white/[0.06] pointer-events-none" />
-            
-            <div>
-              <div className="flex justify-between items-start mb-2">
-                <div>
-                  <div className="text-[9px] uppercase font-bold tracking-widest text-neutral-400">Available Wallet Balance</div>
-                  <div className="text-2xl font-black font-mono tracking-tight mt-1 text-white">
-                    {formatCurrency(walletBalance)}
-                  </div>
-                </div>
-                
-                {/* Microchip and Contactless symbol */}
-                <div className="flex items-center gap-2">
-                  <div className="w-8 h-6 rounded bg-gradient-to-tr from-yellow-300 via-amber-400 to-yellow-200 p-0.5 relative overflow-hidden border border-amber-500/30 shadow-inner shrink-0">
-                    <div className="absolute inset-0 opacity-20 border border-slate-900/60 rounded-[2px]" />
-                    <div className="absolute inset-y-0 left-1/3 right-1/3 border-x border-slate-900/30" />
-                    <div className="absolute inset-x-0 top-1/3 bottom-1/3 border-y border-slate-900/30" />
-                  </div>
-                  <svg className="w-3.5 h-3.5 text-neutral-400 opacity-60" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
-                    <path d="M2 8a7.5 7.5 0 0 1 0 8M6 5.5a11 11 0 0 1 0 13M10 3a14.5 14.5 0 0 1 0 18" />
-                  </svg>
-                </div>
-              </div>
-              
-              {/* Masked Card Number representing virtual card */}
-              <div className="text-sm font-mono tracking-widest text-neutral-400 my-2 select-none">
-                •••• •••• •••• 8812
-              </div>
-              
-              <p className="text-[10px] text-neutral-400 font-medium">
-                Linked Funding: <strong className="text-white">{linkedBanks.length} Active Bank Accounts</strong>
-              </p>
+    <div className="space-y-4">
+      {/* 1. Total Balance Card */}
+      <div className="bg-white border border-[#E5E7EB] rounded-[16px] p-4 sm:p-5 shadow-sm relative overflow-hidden">
+        <div className="flex justify-between items-start">
+          <div className="space-y-1">
+            <div className="flex items-center gap-2">
+              <span className="text-xs font-semibold text-[#6B7280]">Total Balance</span>
+              <button 
+                onClick={() => setShowBalance(!showBalance)}
+                className="text-[#9CA3AF] hover:text-[#1A1A1A] transition-colors"
+                title={showBalance ? "Hide Balance" : "Show Balance"}
+              >
+                {showBalance ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}
+              </button>
             </div>
 
-            {/* Bottom: Cardholder / Mastercard Logo / Add/Withdraw actions */}
-            <div className="flex justify-between items-end border-t border-neutral-700/50 pt-4 mt-2">
-              <div>
-                <span className="text-[7px] uppercase tracking-wider text-neutral-400 block font-bold">Card Holder</span>
-                <span className="text-[11px] uppercase font-extrabold tracking-wide text-white">{profile?.full_name || 'Alexander Bisht'}</span>
-              </div>
-              
-              <div className="flex items-center gap-3">
-                <button
-                  onClick={() => setShowAddModal(true)}
-                  className="px-3 py-1 bg-white/10 hover:bg-white/20 text-white font-bold rounded-full text-[10px] flex items-center justify-center gap-1 active:scale-95 transition-all border border-white/10"
-                >
-                  <Plus className="w-2.5 h-2.5" /> Add
-                </button>
-                <button
-                  onClick={() => setShowWithdrawModal(true)}
-                  className="px-3 py-1 bg-white/10 hover:bg-white/20 text-white font-bold rounded-full text-[10px] flex items-center justify-center gap-1 active:scale-95 transition-all border border-white/10"
-                >
-                  <Minus className="w-2.5 h-2.5" /> Cashout
-                </button>
-                
-                {/* Mastercard brand logo */}
-                <div className="flex items-center -space-x-1.5 select-none pl-1 border-l border-neutral-700/50">
-                  <div className="w-4 h-4 rounded-full bg-[#EB001B] opacity-90 shadow-sm" />
-                  <div className="w-4 h-4 rounded-full bg-[#F79E1B] opacity-90 shadow-sm" />
-                </div>
-              </div>
+            <div className="text-2xl sm:text-3xl font-bold text-[#1A1A1A] tracking-tight py-1">
+              {showBalance ? formatCurrency(walletBalance, 'INR') : '••••••••'}
             </div>
           </div>
 
-          {/* Quick Actions Grid */}
-          <div className="soft-card rounded-[24px] p-5">
-            <div className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest mb-3">Quick Shortcuts</div>
-            <div className="grid grid-cols-4 gap-2 text-center">
-              <button onClick={() => setCurrentTab('send')} className="flex flex-col items-center gap-1.5 hover:scale-105 transition-all">
-                <div className="w-10 h-10 rounded-full bg-blue-500/10 text-blue-600 dark:bg-blue-500/20 dark:text-blue-400 flex items-center justify-center"><Send className="w-4 h-4" /></div>
-                <span className="text-[9px] font-bold text-slate-600 dark:text-slate-300">Send</span>
-              </button>
-              <button onClick={() => setCurrentTab('qr')} className="flex flex-col items-center gap-1.5 hover:scale-105 transition-all">
-                <div className="w-10 h-10 rounded-full bg-indigo-500/10 text-indigo-600 dark:bg-indigo-500/20 dark:text-indigo-400 flex items-center justify-center"><QrCode className="w-4 h-4" /></div>
-                <span className="text-[9px] font-bold text-slate-600 dark:text-slate-300">Scan</span>
-              </button>
-              <button onClick={() => setCurrentTab('cards')} className="flex flex-col items-center gap-1.5 hover:scale-105 transition-all">
-                <div className="w-10 h-10 rounded-full bg-purple-500/10 text-purple-600 dark:bg-purple-500/20 dark:text-purple-400 flex items-center justify-center"><Wallet className="w-4 h-4" /></div>
-                <span className="text-[9px] font-bold text-slate-600 dark:text-slate-300">Cards</span>
-              </button>
-            </div>
-          </div>
-
-          {/* KPI Cards Row */}
-          <div className="grid grid-cols-2 gap-4">
-            <div className="soft-card rounded-[24px] p-5">
-              <div className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest mb-1">Total volume</div>
-              <div className="text-xl font-extrabold text-slate-900 dark:text-white">{formatCurrency(stats?.total_volume || 0)}</div>
-            </div>
-            <div className="soft-card rounded-[24px] p-5">
-              <div className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest mb-1">Success SLA</div>
-              <div className="text-xl font-extrabold text-slate-900 dark:text-white">{stats?.success_rate || 0}%</div>
-            </div>
-          </div>
-
+          {/* Stacked Cards Illustration */}
+          <StackedCardsGraphic />
         </div>
 
-        {/* Right Side: Analytics, Coupons & Recent Transactions */}
-        <div className="lg:col-span-7 space-y-6">
-          {/* Spending Analytics */}
-          <div className="soft-card rounded-[24px] p-6 space-y-4">
-            <div className="flex justify-between items-center">
-              <h3 className="text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest flex items-center gap-1.5">
-                <TrendingUp className="w-4 h-4 text-blue-500" /> Spending Analytics
-              </h3>
-              <span className="text-[9px] font-bold text-slate-400 bg-secondary px-2 py-0.5 rounded-full border border-border">Live Allocation</span>
+        {/* Action Buttons Row inside Balance Card */}
+        <div className="flex items-center gap-3 mt-4 pt-2">
+          <button
+            onClick={() => setShowAddModal(true)}
+            className="flex-1 bg-[#1A1A1A] hover:bg-neutral-800 text-white font-semibold text-xs py-2.5 px-4 rounded-full flex items-center justify-center gap-1.5 shadow-sm transition-all active:scale-95"
+          >
+            <span>Add Money</span>
+            <Plus className="w-3.5 h-3.5" />
+          </button>
+          <button
+            onClick={() => setCurrentTab('send')}
+            className="flex-1 bg-white hover:bg-gray-50 text-[#1A1A1A] border border-[#E5E7EB] font-semibold text-xs py-2.5 px-4 rounded-full flex items-center justify-center gap-1.5 shadow-sm transition-all active:scale-95"
+          >
+            <span>Send Money</span>
+            <Send className="w-3.5 h-3.5 text-[#1A1A1A]" />
+          </button>
+        </div>
+      </div>
+
+      {/* 2. Quick Actions Section */}
+      <div>
+        <div className="text-xs font-bold text-[#1A1A1A] mb-2.5">Quick Actions</div>
+        <div className="grid grid-cols-4 gap-2.5">
+          <button
+            onClick={() => setCurrentTab('qr')}
+            className="bg-white border border-[#E5E7EB] rounded-[16px] p-3 flex flex-col items-center justify-center text-center shadow-sm hover:border-gray-300 transition-all cursor-pointer group"
+          >
+            <div className="w-9 h-9 rounded-xl bg-[#F7F6F3] flex items-center justify-center text-[#1A1A1A] group-hover:scale-105 transition-transform">
+              <QrCode className="w-4.5 h-4.5" />
             </div>
+            <span className="text-[10px] font-semibold text-[#1A1A1A] mt-1.5 leading-tight">Scan & Pay</span>
+          </button>
 
-            <div className="space-y-3 pt-1">
-              <div>
-                <div className="flex justify-between text-xs font-medium mb-1">
-                  <span>Transfers</span>
-                  <span className="text-slate-400">{categoryStats.transfers.pct}% ({formatCurrency(categoryStats.transfers.val)})</span>
-                </div>
-                <div className="w-full bg-secondary h-1.5 rounded-full overflow-hidden">
-                  <div className="bg-blue-500 h-full rounded-full transition-all duration-500" style={{ width: `${categoryStats.transfers.pct}%` }} />
-                </div>
-              </div>
-
-              <div>
-                <div className="flex justify-between text-xs font-medium mb-1">
-                  <span>Bills & Utilities</span>
-                  <span className="text-slate-400">{categoryStats.utilities.pct}% ({formatCurrency(categoryStats.utilities.val)})</span>
-                </div>
-                <div className="w-full bg-secondary h-1.5 rounded-full overflow-hidden">
-                  <div className="bg-purple-500 h-full rounded-full transition-all duration-500" style={{ width: `${categoryStats.utilities.pct}%` }} />
-                </div>
-              </div>
-
-              <div>
-                <div className="flex justify-between text-xs font-medium mb-1">
-                  <span>Deposits</span>
-                  <span className="text-slate-400">{categoryStats.deposits.pct}% ({formatCurrency(categoryStats.deposits.val)})</span>
-                </div>
-                <div className="w-full bg-secondary h-1.5 rounded-full overflow-hidden">
-                  <div className="bg-emerald-500 h-full rounded-full transition-all duration-500" style={{ width: `${categoryStats.deposits.pct}%` }} />
-                </div>
-              </div>
-
-              <div>
-                <div className="flex justify-between text-xs font-medium mb-1">
-                  <span>Others</span>
-                  <span className="text-slate-400">{categoryStats.others.pct}% ({formatCurrency(categoryStats.others.val)})</span>
-                </div>
-                <div className="w-full bg-secondary h-1.5 rounded-full overflow-hidden">
-                  <div className="bg-amber-500 h-full rounded-full transition-all duration-500" style={{ width: `${categoryStats.others.pct}%` }} />
-                </div>
-              </div>
+          <button
+            onClick={() => setCurrentTab('send')}
+            className="bg-white border border-[#E5E7EB] rounded-[16px] p-3 flex flex-col items-center justify-center text-center shadow-sm hover:border-gray-300 transition-all cursor-pointer group"
+          >
+            <div className="w-9 h-9 rounded-xl bg-[#F7F6F3] flex items-center justify-center text-[#1A1A1A] group-hover:scale-105 transition-transform">
+              <Send className="w-4.5 h-4.5" />
             </div>
-          </div>
+            <span className="text-[10px] font-semibold text-[#1A1A1A] mt-1.5 leading-tight">Send Money</span>
+          </button>
 
-          {/* Coupons & Cashback Offers */}
-          <div className="soft-card rounded-[24px] p-6 space-y-4">
-            <h3 className="text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest flex items-center gap-1.5">
-              <Sparkles className="w-4 h-4 text-blue-500" /> Active Offers & Coupons
-            </h3>
+          <button
+            onClick={() => setCurrentTab('bills')}
+            className="bg-white border border-[#E5E7EB] rounded-[16px] p-3 flex flex-col items-center justify-center text-center shadow-sm hover:border-gray-300 transition-all cursor-pointer group"
+          >
+            <div className="w-9 h-9 rounded-xl bg-[#F7F6F3] flex items-center justify-center text-[#1A1A1A] group-hover:scale-105 transition-transform">
+              <FileText className="w-4.5 h-4.5" />
+            </div>
+            <span className="text-[10px] font-semibold text-[#1A1A1A] mt-1.5 leading-tight">Pay Bills</span>
+          </button>
 
-            <div className="space-y-3">
-              {coupons.map(coupon => (
-                <div key={coupon.code} className="flex justify-between items-center p-3.5 bg-secondary/50 dark:bg-secondary/20 rounded-2xl border border-border transition-all hover:scale-[1.01]">
-                  <div className="space-y-0.5">
-                    <div className="text-xs font-extrabold text-slate-900 dark:text-white">{coupon.code}</div>
-                    <div className="text-[10px] text-slate-400">{coupon.desc}</div>
-                  </div>
-                  <button
-                    onClick={() => copyCouponCode(coupon.code)}
-                    className="px-3.5 py-1.5 bg-blue-600/10 border border-blue-600/20 hover:bg-blue-600 hover:text-white text-blue-600 dark:text-blue-400 dark:hover:text-white rounded-full text-[10px] font-bold transition-all"
-                  >
-                    {copiedCoupon === coupon.code ? 'Copied' : 'Copy'}
-                  </button>
-                </div>
-              ))}
-              <div className="p-3.5 bg-blue-600/5 rounded-2xl border border-blue-500/10 text-[10px] text-blue-600 dark:text-blue-400 font-medium">
-                💡 Tip: Apply **CASHBACK10** on utility bills to save 10% instantly on payment.
-              </div>
+          <button
+            onClick={() => setCurrentTab('bills')}
+            className="bg-white border border-[#E5E7EB] rounded-[16px] p-3 flex flex-col items-center justify-center text-center shadow-sm hover:border-gray-300 transition-all cursor-pointer group"
+          >
+            <div className="w-9 h-9 rounded-xl bg-[#F7F6F3] flex items-center justify-center text-[#1A1A1A] group-hover:scale-105 transition-transform">
+              <LayoutGrid className="w-4.5 h-4.5" />
+            </div>
+            <span className="text-[10px] font-semibold text-[#1A1A1A] mt-1.5 leading-tight">More</span>
+          </button>
+        </div>
+      </div>
+
+      {/* 3. Summary Section (Income & Expense + Half Doughnut Gauge) */}
+      {showSummaryGauge && (
+        <div className="bg-white border border-[#E5E7EB] rounded-[16px] p-4 shadow-sm space-y-3">
+          <div className="flex justify-between items-center">
+            <h3 className="text-xs font-bold text-[#1A1A1A]">Summary</h3>
+            <div className="flex items-center gap-1 text-[10px] font-semibold text-[#6B7280] bg-[#F7F6F3] border border-[#E5E7EB] px-2.5 py-1 rounded-lg">
+              <span>This Month</span>
+              <ChevronRight className="w-3 h-3 rotate-90" />
             </div>
           </div>
 
-          {/* Recent transactions widget feed */}
-          <div className="soft-card rounded-[24px] p-6 space-y-4">
-            <div className="flex justify-between items-center">
-              <h3 className="font-extrabold text-xs tracking-wider uppercase text-slate-400 dark:text-slate-500">Recent transactions</h3>
-              <button onClick={() => setCurrentTab('history')} className="text-xs font-bold text-blue-500 hover:underline flex items-center gap-1">
-                See all <ArrowRight className="w-3.5 h-3.5" />
-              </button>
-            </div>
-
+          <div className="flex justify-between items-center pt-1">
             <div className="space-y-2.5">
-              {payments.slice(0, 4).map(item => (
-                <div
-                  key={item.transaction_id}
-                  onClick={() => setSelectedReceipt(item)}
-                  className="flex justify-between items-center p-3.5 bg-secondary/35 hover:bg-secondary/60 dark:bg-slate-800/20 dark:hover:bg-slate-800/40 rounded-2xl transition-all cursor-pointer border border-transparent hover:border-border"
-                >
-                  <div className="flex items-center gap-3">
-                    <div className={`w-9 h-9 rounded-full flex items-center justify-center ${
-                      item.status === 'SUCCESS' ? 'bg-emerald-100 text-emerald-600 dark:bg-emerald-950/40 dark:text-emerald-400' :
-                      item.status === 'FAILED' ? 'bg-rose-100 text-rose-600 dark:bg-rose-950/40 dark:text-rose-400' : 'bg-blue-100 text-blue-600 dark:bg-blue-950/40 dark:text-blue-400'
-                    }`}>
-                      {item.status === 'SUCCESS' ? <ArrowDownLeft className="w-4 h-4" /> : <ArrowUpRight className="w-4 h-4" />}
-                    </div>
-                    <div>
-                      <div className="text-xs font-bold text-slate-800 dark:text-slate-200">{item.customer_name}</div>
-                      <div className="text-[10px] text-slate-400 font-medium">{new Date(item.created_at).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</div>
-                    </div>
-                  </div>
-                  <div className="text-right">
-                    <div className={`text-xs font-extrabold ${item.status === 'FAILED' ? 'text-rose-500 line-through' : 'text-slate-800 dark:text-white'}`}>
-                      {formatCurrency(item.amount, item.currency)}
-                    </div>
-                    <div className="text-[9px] text-slate-400 font-bold uppercase">{item.payment_method}</div>
-                  </div>
-                </div>
-              ))}
-
-              {payments.length === 0 && (
-                <div className="text-center p-8 text-xs text-slate-400">
-                  No transactions seeded. Click "Seed" on the Merchant Card to populate records.
-                </div>
-              )}
+              <div>
+                <div className="text-[10px] font-medium text-[#6B7280]">Income</div>
+                <div className="text-sm font-bold text-[#2DB99D]">+ ₹37,500.00</div>
+              </div>
+              <div>
+                <div className="text-[10px] font-medium text-[#6B7280]">Expense</div>
+                <div className="text-sm font-bold text-[#1A1A1A]">- ₹12,450.80</div>
+              </div>
             </div>
-          </div>
 
-        </div> {/* closes lg:col-span-7 */}
-      </div> {/* closes grid container */}
+            {/* Gauge Arc Component */}
+            <SummaryGaugeChart netBalance="25,049.20" />
+          </div>
+        </div>
+      )}
+
+      {/* 4. Recent Transactions Section */}
+      <div>
+        <div className="flex justify-between items-center mb-2.5">
+          <h3 className="text-xs font-bold text-[#1A1A1A]">Recent Transactions</h3>
+          <button onClick={() => setCurrentTab('history')} className="text-xs font-medium text-[#6B7280] hover:text-[#1A1A1A]">
+            View All
+          </button>
+        </div>
+
+        <div className="bg-white rounded-[16px] border border-[#E5E7EB] p-3.5 sm:p-4 shadow-sm space-y-3">
+          {displayPayments.slice(0, 4).map(item => {
+            const isCredit = item.type === 'CREDIT';
+            const initialLetter = (item.customer_name || 'A')[0].toUpperCase();
+
+            return (
+              <div
+                key={item.transaction_id}
+                onClick={() => setSelectedReceipt(item)}
+                className="flex justify-between items-center p-2 rounded-xl hover:bg-[#F7F6F3] transition-colors cursor-pointer"
+              >
+                <div className="flex items-center gap-3">
+                  <div className="w-9 h-9 rounded-full bg-[#EFECE6] text-[#1A1A1A] font-semibold text-xs flex items-center justify-center shrink-0">
+                    {initialLetter}
+                  </div>
+                  <div>
+                    <div className="text-xs font-semibold text-[#1A1A1A]">{item.customer_name}</div>
+                    <div className="text-[10px] text-[#6B7280]">{new Date(item.created_at).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</div>
+                  </div>
+                </div>
+
+                <div className="text-right">
+                  <div className={`text-xs font-bold ${isCredit ? 'text-[#2DB99D]' : 'text-[#1A1A1A]'}`}>
+                    {isCredit ? '+ ' : '- '}
+                    {formatCurrency(item.amount, item.currency || 'INR')}
+                    {isCredit ? ' ↑' : ' ↓'}
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
 
       {/* Modal: Add Funds */}
       <AnimatePresence>
         {showAddModal && (
-          <div className="fixed inset-0 bg-slate-950/40 dark:bg-slate-950/60 backdrop-blur-md flex items-center justify-center px-4 py-8 z-[100]">
+          <div className="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center px-4 py-8 z-[100]">
             <motion.div
               initial={{ scale: 0.95, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.95, opacity: 0 }}
-              className="w-full max-w-sm bg-card border border-border rounded-[32px] overflow-hidden shadow-2xl relative p-6 space-y-4"
+              className="w-full max-w-sm bg-white border border-[#E5E7EB] rounded-[20px] overflow-hidden shadow-2xl p-6 space-y-4"
             >
-              <h3 className="text-base font-extrabold tracking-tight flex items-center gap-2">
-                <Plus className="w-5 h-5 text-indigo-500" /> Add Money to Wallet
+              <h3 className="text-base font-bold text-[#1A1A1A] flex items-center gap-2">
+                <Plus className="w-4 h-4 text-[#1A1A1A]" /> Add Money to Wallet
               </h3>
               
               <form onSubmit={handleAddFunds} className="space-y-4">
                 <div>
-                  <label className="block text-xs font-bold text-slate-400 uppercase mb-2">Select Funding Bank Account</label>
+                  <label className="block text-xs font-semibold text-[#6B7280] uppercase mb-1.5">Funding Account</label>
                   <select
                     value={selectedBank}
                     onChange={e => setSelectedBank(e.target.value)}
-                    className="w-full bg-secondary dark:bg-secondary/40 border border-border rounded-xl px-4 py-2.5 text-xs focus:outline-none"
+                    className="w-full bg-[#F7F6F3] border border-[#E5E7EB] rounded-xl px-4 py-2.5 text-xs focus:outline-none text-[#1A1A1A]"
                   >
                     {linkedBanks.map(bank => (
                       <option key={bank.id} value={bank.name}>{bank.name} ({bank.number})</option>
@@ -1680,103 +1892,27 @@ function DashboardView({
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-slate-400 uppercase mb-2">Amount to Deposit</label>
-                  <div className="relative">
-                    <span className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 font-bold">$</span>
-                    <input
-                      type="number"
-                      step="0.01"
-                      className="w-full bg-secondary dark:bg-secondary/40 border border-border rounded-xl pl-8 pr-4 py-2.5 text-xs focus:outline-none"
-                      placeholder="0.00"
-                      value={addAmount}
-                      onChange={e => setAddAmount(e.target.value)}
-                      required
-                    />
-                  </div>
+                  <label className="block text-xs font-semibold text-[#6B7280] uppercase mb-1.5">Amount (₹)</label>
+                  <input
+                    type="number"
+                    step="0.01"
+                    className="w-full bg-[#F7F6F3] border border-[#E5E7EB] rounded-xl px-4 py-2.5 text-xs focus:outline-none text-[#1A1A1A]"
+                    placeholder="0.00"
+                    value={addAmount}
+                    onChange={e => setAddAmount(e.target.value)}
+                    required
+                  />
                 </div>
 
-                {/* Quick Select Buttons */}
-                <div className="grid grid-cols-3 gap-2">
-                  {['50', '100', '500'].map(val => (
-                    <button
-                      key={val}
-                      type="button"
-                      onClick={() => setAddAmount(val)}
-                      className="py-2 bg-secondary text-foreground hover:bg-indigo-600 hover:text-white rounded-xl text-xs font-bold transition-all"
-                    >
-                      +${val}
-                    </button>
-                  ))}
-                </div>
-
-                <div className="flex gap-3 justify-end pt-4 border-t border-border">
-                  <button type="button" onClick={() => setShowAddModal(false)} className="px-4 py-2 text-xs font-bold text-slate-400">Cancel</button>
-                  <button type="submit" className="px-5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-xl shadow-lg">Confirm Add</button>
+                <div className="flex gap-3 justify-end pt-3 border-t border-[#E5E7EB]">
+                  <button type="button" onClick={() => setShowAddModal(false)} className="px-4 py-2 text-xs font-semibold text-[#6B7280]">Cancel</button>
+                  <button type="submit" className="px-5 py-2 bg-[#1A1A1A] hover:bg-neutral-800 text-white text-xs font-semibold rounded-full shadow-sm">Confirm</button>
                 </div>
               </form>
             </motion.div>
           </div>
         )}
       </AnimatePresence>
-
-      {/* Modal: Withdraw Funds */}
-      <AnimatePresence>
-        {showWithdrawModal && (
-          <div className="fixed inset-0 bg-slate-950/40 dark:bg-slate-950/60 backdrop-blur-md flex items-center justify-center px-4 py-8 z-[100]">
-            <motion.div
-              initial={{ scale: 0.95, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.95, opacity: 0 }}
-              className="w-full max-w-sm bg-card border border-border rounded-[32px] overflow-hidden shadow-2xl relative p-6 space-y-4"
-            >
-              <h3 className="text-base font-extrabold tracking-tight flex items-center gap-2">
-                <Minus className="w-5 h-5 text-indigo-500" /> Withdraw to Bank Account
-              </h3>
-              
-              <form onSubmit={handleWithdrawFunds} className="space-y-4">
-                <div>
-                  <label className="block text-xs font-bold text-slate-400 uppercase mb-2">Select Destination Account</label>
-                  <select
-                    value={selectedBank}
-                    onChange={e => setSelectedBank(e.target.value)}
-                    className="w-full bg-secondary dark:bg-secondary/40 border border-border rounded-xl px-4 py-2.5 text-xs focus:outline-none"
-                  >
-                    {linkedBanks.map(bank => (
-                      <option key={bank.id} value={bank.name}>{bank.name} ({bank.number})</option>
-                    ))}
-                  </select>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-bold text-slate-400 uppercase mb-2">Amount to Withdraw</label>
-                  <div className="relative">
-                    <span className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 font-bold">$</span>
-                    <input
-                      type="number"
-                      step="0.01"
-                      className="w-full bg-secondary dark:bg-secondary/40 border border-border rounded-xl pl-8 pr-4 py-2.5 text-xs focus:outline-none"
-                      placeholder="0.00"
-                      value={withdrawAmount}
-                      onChange={e => setWithdrawAmount(e.target.value)}
-                      required
-                    />
-                  </div>
-                  <div className="text-[10px] text-slate-400 mt-1.5 flex justify-between font-medium">
-                    <span>Available: {formatCurrency(walletBalance)}</span>
-                    <button type="button" onClick={() => setWithdrawAmount(walletBalance.toString())} className="text-indigo-500 hover:underline">Withdraw All</button>
-                  </div>
-                </div>
-
-                <div className="flex gap-3 justify-end pt-4 border-t border-border">
-                  <button type="button" onClick={() => setShowWithdrawModal(false)} className="px-4 py-2 text-xs font-bold text-slate-400">Cancel</button>
-                  <button type="submit" className="px-5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-xl shadow-lg">Confirm Cashout</button>
-                </div>
-              </form>
-            </motion.div>
-          </div>
-        )}
-      </AnimatePresence>
-
     </div>
   );
 }
@@ -2341,37 +2477,40 @@ function HistoryView({ token, payments, setSelectedReceipt, refreshData }) {
   const [filter, setFilter] = useState('ALL'); // ALL, SUCCESS, FAILED, REFUNDED
   const [search, setSearch] = useState('');
 
-  const filtered = payments.filter(p => {
+  // Fallback to reference default payments if empty
+  const listPayments = payments && payments.length > 0 ? payments : REFERENCE_DEFAULT_PAYMENTS;
+
+  const filtered = listPayments.filter(p => {
     const matchesFilter = filter === 'ALL' || p.status === filter;
-    const matchesSearch = p.customer_name.toLowerCase().includes(search.toLowerCase()) || p.transaction_id.includes(search);
+    const matchesSearch = p.customer_name.toLowerCase().includes(search.toLowerCase()) || (p.transaction_id || '').includes(search);
     return matchesFilter && matchesSearch;
   });
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       {/* Search and Filters Header */}
-      <div className="flex flex-col md:flex-row gap-4 justify-between items-center">
+      <div className="flex flex-col md:flex-row gap-3 justify-between items-center">
         <div className="relative w-full md:max-w-xs">
-          <Search className="w-4 h-4 text-slate-400 absolute left-4 top-1/2 transform -translate-y-1/2" />
+          <Search className="w-4 h-4 text-[#9CA3AF] absolute left-3.5 top-1/2 transform -translate-y-1/2" />
           <input
             type="text"
-            className="w-full bg-slate-100 dark:bg-slate-800/40 border border-slate-200/50 dark:border-white/5 rounded-full pl-11 pr-5 py-3 text-xs focus:outline-none focus:bg-white dark:focus:bg-slate-900 focus:border-blue-500 transition-all text-foreground"
-            placeholder="Search customer, ID..."
+            className="w-full bg-white border border-[#E5E7EB] rounded-full pl-10 pr-4 py-2 text-xs focus:outline-none focus:border-[#1A1A1A] text-[#1A1A1A]"
+            placeholder="Search customer, transaction ID..."
             value={search}
             onChange={e => setSearch(e.target.value)}
           />
         </div>
 
         {/* Dynamic Filters Pills Row */}
-        <div className="flex p-1 bg-slate-100 dark:bg-slate-800/80 border border-slate-200/40 dark:border-white/5 rounded-full w-full md:w-auto">
+        <div className="flex p-1 bg-white border border-[#E5E7EB] rounded-full w-full md:w-auto shadow-sm">
           {['ALL', 'SUCCESS', 'FAILED', 'REFUNDED'].map(tab => (
             <button
               key={tab}
               onClick={() => setFilter(tab)}
-              className={`flex-1 md:flex-none px-4 py-2 rounded-full text-xs font-bold transition-all shrink-0 ${
+              className={`flex-1 md:flex-none px-4 py-1.5 rounded-full text-xs font-semibold transition-all shrink-0 ${
                 filter === tab 
-                  ? 'bg-slate-950 dark:bg-slate-100 text-white dark:text-slate-900 shadow-sm' 
-                  : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white'
+                  ? 'bg-[#1A1A1A] text-white shadow-sm' 
+                  : 'text-[#6B7280] hover:text-[#1A1A1A]'
               }`}
             >
               {tab}
@@ -2382,79 +2521,81 @@ function HistoryView({ token, payments, setSelectedReceipt, refreshData }) {
 
       {/* Transaction List Feed */}
       <div className="space-y-2.5">
-        {filtered.map(item => (
-          <div
-            key={item.transaction_id}
-            onClick={() => setSelectedReceipt(item)}
-            className="flex justify-between items-center p-4 soft-card rounded-[20px] hover:bg-white dark:hover:bg-slate-950/20 hover:scale-[1.01] transition-all cursor-pointer"
-          >
-            <div className="flex items-center gap-3">
-              <div className={`w-10 h-10 rounded-full flex items-center justify-center ${
-                item.status === 'SUCCESS' ? 'bg-emerald-100 text-emerald-600 dark:bg-emerald-950/40 dark:text-emerald-400' :
-                item.status === 'FAILED' ? 'bg-rose-100 text-rose-600 dark:bg-rose-950/40 dark:text-rose-400' : 'bg-blue-100 text-blue-600 dark:bg-blue-950/40 dark:text-blue-400'
-              }`}>
-                {item.status === 'SUCCESS' ? <ArrowDownLeft className="w-4 h-4" /> : <ArrowUpRight className="w-4 h-4" />}
-              </div>
-              <div>
-                <div className="text-xs font-bold text-slate-800 dark:text-slate-200">{item.customer_name}</div>
-                <div className="text-[10px] text-slate-400 font-medium">{new Date(item.created_at).toLocaleString()}</div>
-              </div>
-            </div>
-            
-            <div className="flex items-center gap-4">
-              <div className="text-right">
-                <div className={`text-xs font-extrabold ${
-                  item.status === 'SUCCESS' ? 'text-emerald-600 dark:text-emerald-400' :
-                  item.status === 'FAILED' ? 'text-rose-500 line-through' :
-                  item.status === 'REFUNDED' ? 'text-blue-500' : 'text-slate-800 dark:text-white'
-                }`}>
-                  {item.status === 'SUCCESS' ? '+' : ''}
-                  {formatCurrency(item.amount, item.currency)}
-                </div>
-                <div className="text-[9px] text-slate-400 font-bold uppercase">{item.payment_method}</div>
-              </div>
+        {filtered.map(item => {
+          const isCredit = item.type === 'CREDIT' || (item.status === 'SUCCESS' && (item.customer_name === 'Salary' || item.customer_name === 'Farid Safi'));
+          const initialLetter = (item.customer_name || 'A')[0].toUpperCase();
 
-              {/* Action list */}
-              <div className="flex gap-1">
-                {item.status !== 'REFUNDED' && (
+          return (
+            <div
+              key={item.transaction_id}
+              onClick={() => setSelectedReceipt(item)}
+              className="flex justify-between items-center p-3.5 bg-white border border-[#E5E7EB] rounded-[16px] hover:border-gray-300 transition-all cursor-pointer shadow-sm"
+            >
+              <div className="flex items-center gap-3">
+                <div className="w-9 h-9 rounded-full bg-[#EFECE6] text-[#1A1A1A] font-semibold text-xs flex items-center justify-center shrink-0">
+                  {initialLetter}
+                </div>
+                <div>
+                  <div className="text-xs font-semibold text-[#1A1A1A]">{item.customer_name}</div>
+                  <div className="text-[10px] text-[#6B7280]">{item.display_time || new Date(item.created_at).toLocaleString()}</div>
+                </div>
+              </div>
+              
+              <div className="flex items-center gap-3">
+                <div className="text-right">
+                  <div className={`text-xs font-bold ${
+                    item.status === 'FAILED' ? 'text-[#E87A71] line-through' :
+                    isCredit ? 'text-[#2DB99D]' : 'text-[#1A1A1A]'
+                  }`}>
+                    {isCredit ? '+ ' : '- '}
+                    {formatCurrency(item.amount, item.currency || 'INR')}
+                    {isCredit ? ' ↑' : ' ↓'}
+                  </div>
+                  <div className="text-[9px] text-[#6B7280] font-medium uppercase">{item.payment_method}</div>
+                </div>
+
+                {/* Action list */}
+                <div className="flex gap-1">
+                  {item.status !== 'REFUNDED' && (
+                    <button
+                      onClick={async (e) => {
+                        e.stopPropagation();
+                        if (!confirm('Refund this record?')) return;
+                        await fetch(`/api/proxy/payments/${item.transaction_id}/refund`, {
+                          method: 'PUT',
+                          headers: { 'Authorization': `Bearer ${token}` }
+                        });
+                        refreshData();
+                      }}
+                      className="p-1.5 rounded-lg bg-[#F7F6F3] text-[#6B7280] hover:text-[#1A1A1A] transition-colors"
+                      title="Refund Transaction"
+                    >
+                      <RotateCcw className="w-3.5 h-3.5" />
+                    </button>
+                  )}
                   <button
                     onClick={async (e) => {
                       e.stopPropagation();
-                      if (!confirm('Refund this record?')) return;
-                      await fetch(`/api/proxy/payments/${item.transaction_id}/refund`, {
-                        method: 'PUT',
+                      if (!confirm('Delete record permanently?')) return;
+                      await fetch(`/api/proxy/payments/${item.transaction_id}`, {
+                        method: 'DELETE',
                         headers: { 'Authorization': `Bearer ${token}` }
                       });
                       refreshData();
                     }}
-                    className="p-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-500 hover:bg-slate-200 transition-all"
-                    title="Refund Transaction"
+                    className="p-1.5 rounded-lg bg-[#F7F6F3] text-[#E87A71] hover:bg-red-50 transition-colors"
+                    title="Delete Record"
                   >
-                    <RotateCcw className="w-3.5 h-3.5" />
+                    <Trash2 className="w-3.5 h-3.5" />
                   </button>
-                )}
-                <button
-                  onClick={async (e) => {
-                    e.stopPropagation();
-                    if (!confirm('Delete record permanently?')) return;
-                    await fetch(`/api/proxy/payments/${item.transaction_id}`, {
-                      method: 'DELETE',
-                      headers: { 'Authorization': `Bearer ${token}` }
-                    });
-                    refreshData();
-                  }}
-                  className="p-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-rose-500 hover:bg-rose-500/10 transition-all"
-                  title="Delete Record"
-                >
-                  <Trash2 className="w-3.5 h-3.5" />
-                </button>
+                </div>
               </div>
             </div>
-          </div>
-        ))}
+          );
+        })}
 
         {filtered.length === 0 && (
-          <div className="text-center p-12 bg-white/50 dark:bg-slate-900/30 glass rounded-2xl text-xs text-slate-400">
+          <div className="text-center p-8 bg-white border border-[#E5E7EB] rounded-[16px] text-xs text-[#6B7280]">
             No payments found matching selected filter.
           </div>
         )}

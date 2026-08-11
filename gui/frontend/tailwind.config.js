@@ -19,6 +19,9 @@ export default {
         ring: "hsl(var(--ring))",
         background: "hsl(var(--background))",
         foreground: "hsl(var(--foreground))",
+        warm: {
+          bg: "#F7F6F3",
+        },
         primary: {
           DEFAULT: "hsl(var(--primary))",
           foreground: "hsl(var(--primary-foreground))",
@@ -47,8 +50,19 @@ export default {
           DEFAULT: "hsl(var(--card))",
           foreground: "hsl(var(--card-foreground))",
         },
+        simple: {
+          dark: "#1A1A1A",
+          muted: "#6B7280",
+          green: "#2DB99D",
+          coral: "#E87A71",
+          border: "#E5E7EB",
+          icon: "#9CA3AF",
+          bg: "#F7F6F3",
+        },
       },
       borderRadius: {
+        '2xl': '16px',
+        'xl': '14px',
         lg: "var(--radius)",
         md: "calc(var(--radius) - 2px)",
         sm: "calc(var(--radius) - 4px)",
