@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { SimplePayLogo, SimplePaySymbol, SimplePayAppIcon } from './components/Logo';
 import {
   Wallet,
   ArrowUpRight,
@@ -626,11 +627,8 @@ export default function App() {
         <div className="absolute bottom-[-30%] right-[-20%] w-[60%] h-[60%] rounded-full bg-indigo-600/10 blur-[120px]" />
 
         <div className="w-full max-w-md bg-white/70 dark:bg-slate-900/60 backdrop-blur-xl border border-white/40 dark:border-white/5 rounded-[32px] p-8 shadow-xl relative z-10">
-          <div className="flex justify-center gap-3 items-center mb-8">
-            <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-blue-600 to-indigo-600 text-white flex items-center justify-center shadow-lg shadow-blue-500/30">
-              <Sparkles className="w-5 h-5" />
-            </div>
-            <span className="text-xl font-extrabold text-slate-900 dark:text-white tracking-tight">SimplePay</span>
+          <div className="flex justify-center mb-8">
+            <SimplePayLogo className="h-10" wordmarkClass="text-2xl" />
           </div>
 
           <h2 className="text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight text-center mb-2">
@@ -750,14 +748,7 @@ export default function App() {
     <div className="min-h-screen bg-[#F7F6F3] text-[#1A1A1A] font-sans transition-colors duration-300 relative overflow-x-hidden">
       {/* Top Application Header */}
       <header className="bg-[#F7F6F3] border-b border-[#E5E7EB] py-2.5 px-4 sm:px-6 flex items-center justify-between gap-3 sticky top-0 z-[60]">
-        <div className="flex items-center gap-2.5">
-          <div className="w-7 h-7 rounded-xl bg-[#1A1A1A] text-white flex items-center justify-center font-bold text-sm shadow-sm">
-            S
-          </div>
-          <div>
-            <span className="text-sm font-bold text-[#1A1A1A] tracking-tight">SimplePay</span>
-          </div>
-        </div>
+        <SimplePayLogo className="h-7" wordmarkClass="text-base" />
 
         <div className="flex items-center gap-2">
           <button
@@ -774,11 +765,8 @@ export default function App() {
         {/* Desktop Sidebar Navigation */}
         <aside className="fixed left-0 top-[53px] bottom-0 w-64 bg-white border-r border-[#E5E7EB] p-6 hidden sm:flex flex-col justify-between z-40">
           <div>
-            <div className="flex items-center gap-3 mb-8">
-              <div className="w-9 h-9 rounded-xl bg-[#1A1A1A] text-white flex items-center justify-center font-bold text-sm shadow-sm">
-                S
-              </div>
-              <span className="text-lg font-extrabold text-[#1A1A1A] tracking-tight">SimplePay</span>
+            <div className="mb-8 px-1">
+              <SimplePayLogo className="h-8" wordmarkClass="text-lg" />
             </div>
 
             <nav className="space-y-1.5">
