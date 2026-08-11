@@ -131,7 +131,6 @@ export default function App() {
   const [profile, setProfile] = useState({});
   const [logs, setLogs] = useState([]);
   const [loading, setLoading] = useState(false);
-  const [darkMode, setDarkMode] = useState(document.documentElement.classList.contains('dark'));
   const [showAuthPassword, setShowAuthPassword] = useState(false);
   const [loginAttempts, setLoginAttempts] = useState(0);
   const [lockoutCooldown, setLockoutCooldown] = useState(0);
@@ -488,17 +487,7 @@ export default function App() {
     }
   }, [showChargeModal, stripe]);
 
-  // Theme Toggler
-  const toggleTheme = () => {
-    const root = document.documentElement;
-    if (darkMode) {
-      root.classList.remove('dark');
-      setDarkMode(false);
-    } else {
-      root.classList.add('dark');
-      setDarkMode(true);
-    }
-  };
+
 
   // Fetch initial dashboard stats & lists
   const refreshData = async () => {
@@ -767,18 +756,10 @@ export default function App() {
           </div>
           <div>
             <span className="text-sm font-bold text-[#1A1A1A] tracking-tight">SimplePay</span>
-            <span className="text-[10px] text-[#6B7280] font-medium ml-2 hidden sm:inline">Minimal Premium Wallet</span>
           </div>
         </div>
 
         <div className="flex items-center gap-2">
-          <button
-            onClick={toggleTheme}
-            className="p-2 rounded-full bg-white border border-[#E5E7EB] text-[#6B7280] hover:text-[#1A1A1A] transition-all shadow-sm"
-            title="Toggle Light/Dark Theme"
-          >
-            {darkMode ? <Sun className="w-4 h-4 text-amber-500" /> : <Moon className="w-4 h-4 text-[#1A1A1A]" />}
-          </button>
           <button
             onClick={() => setShowChargeModal(true)}
             className="px-3.5 py-1.5 bg-[#1A1A1A] hover:bg-neutral-800 text-white font-semibold text-xs rounded-full shadow-sm flex items-center gap-1.5 transition-all"
@@ -830,21 +811,13 @@ export default function App() {
             </nav>
           </div>
 
-          <div className="space-y-3 pt-4 border-t border-[#E5E7EB]">
-            <div className="flex justify-between items-center">
-              <button
-                onClick={toggleTheme}
-                className="p-2.5 rounded-xl bg-white border border-[#E5E7EB] text-[#6B7280] hover:text-[#1A1A1A] shadow-sm transition-all"
-              >
-                {darkMode ? <Sun className="w-4 h-4 text-amber-500" /> : <Moon className="w-4 h-4 text-[#1A1A1A]" />}
-              </button>
-              <button
-                onClick={handleLogout}
-                className="text-xs font-bold text-[#E87A71] hover:underline"
-              >
-                Log Out
-              </button>
-            </div>
+          <div className="pt-4 border-t border-[#E5E7EB]">
+            <button
+              onClick={handleLogout}
+              className="w-full text-left text-xs font-bold text-[#E87A71] hover:underline"
+            >
+              Log Out
+            </button>
           </div>
         </aside>
 
@@ -1033,8 +1006,6 @@ export default function App() {
                   setSecuritySettings={setSecuritySettings}
                   appSettings={appSettings}
                   setAppSettings={setAppSettings}
-                  darkMode={darkMode}
-                  toggleTheme={toggleTheme}
                 />
               )}
             </motion.div>
@@ -3516,9 +3487,7 @@ function ProfileView({
   securitySettings,
   setSecuritySettings,
   appSettings,
-  setAppSettings,
-  darkMode,
-  toggleTheme
+  setAppSettings
 }) {
   const [name, setName] = useState(profile.full_name || '');
   const [email, setEmail] = useState(profile.email || '');
@@ -3704,19 +3673,6 @@ function ProfileView({
                 className="w-4.5 h-4.5 rounded accent-indigo-600 cursor-pointer" 
                 checked={appSettings.emailAlerts}
                 onChange={e => setAppSettings(prev => ({ ...prev, emailAlerts: e.target.checked }))}
-              />
-            </div>
-
-            <div className="flex justify-between items-center bg-secondary/30 p-4 rounded-2xl border border-border">
-              <div>
-                <div className="text-xs font-bold text-slate-800 dark:text-slate-200">Dark Mode Interface</div>
-                <p className="text-[10px] text-slate-400 mt-0.5">Toggle sleek high-contrast dark theme background</p>
-              </div>
-              <input 
-                type="checkbox" 
-                className="w-4.5 h-4.5 rounded accent-indigo-600 cursor-pointer" 
-                checked={darkMode}
-                onChange={toggleTheme}
               />
             </div>
           </div>
