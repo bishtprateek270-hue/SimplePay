@@ -1,0 +1,22 @@
+{
+  "model_version": "fraud-logreg-20261203071402",
+  "algorithm": "StandardScaler + LogisticRegression",
+  "trained_at": "2026-12-03T07:14:02.006063+00:00",
+  "n_samples": 2000,
+  "features": [
+    "amount_log",
+    "hour_of_day",
+    "is_high_risk_hour",
+    "is_foreign_currency",
+    "is_card_payment"
+  ],
+  "flag_threshold": 0.65,
+  "metrics": {
+    "accuracy": 0.91,
+    "precision": 0.8739,
+    "recall": 0.8151,
+    "f1_score": 0.8435,
+    "roc_auc": 0.9651
+  },
+  "artifact_path": "fraud_model.joblib"
+}

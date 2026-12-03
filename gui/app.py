@@ -202,6 +202,22 @@ def proxy_confirm_payment():
     data, code = call_backend('/api/payments/confirm', method='POST', json_data=request.get_json())
     return jsonify(data), code
 
+# MLOps Fraud Scoring Proxies
+@app.route('/api/proxy/ml/health', methods=['GET'])
+def proxy_ml_health():
+    data, code = call_backend('/api/ml/health', method='GET')
+    return jsonify(data), code
+
+@app.route('/api/proxy/ml/predict', methods=['POST'])
+def proxy_ml_predict():
+    data, code = call_backend('/api/ml/predict', method='POST', json_data=request.get_json())
+    return jsonify(data), code
+
+@app.route('/api/proxy/ml/retrain', methods=['POST'])
+def proxy_ml_retrain():
+    data, code = call_backend('/api/ml/retrain', method='POST', json_data=request.get_json())
+    return jsonify(data), code
+
 if __name__ == '__main__':
     port = int(os.getenv("PORT", 8501))
     app.run(host='0.0.0.0', port=port, debug=False)

@@ -22,6 +22,9 @@ RUN pip install --no-cache-dir -r requirements.prod.txt
 # Copy backend and frontend files
 COPY . .
 
+# MLOps: Train and validate fraud risk model during image build
+RUN python backend/ml/train_fraud_model.py --min-auc 0.80
+
 # Copy compiled React static bundle from Stage 1 builder
 COPY --from=frontend-builder /app/gui/static/dist ./gui/static/dist
 

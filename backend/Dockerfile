@@ -17,6 +17,9 @@ RUN pip install --no-cache-dir -r requirements.txt
 # Copy application source code
 COPY . .
 
+# MLOps: Train and validate fraud risk model during image build
+RUN python ml/train_fraud_model.py --min-auc 0.80
+
 # Expose backend port
 EXPOSE 5000
 

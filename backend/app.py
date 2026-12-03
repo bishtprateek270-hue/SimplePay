@@ -11,6 +11,7 @@ from bson.errors import InvalidId
 import bcrypt
 import jwt
 import stripe
+from ml.fraud_detector import get_fraud_detector
 
 # JWT & Stripe config
 JWT_SECRET = os.getenv("JWT_SECRET", "super_secret_jwt_key_999")
@@ -327,6 +328,12 @@ def create_payment():
         if status not in ["SUCCESS", "FAILED", "PENDING"]:
             status = "SUCCESS"
 
+        risk_assessment = get_fraud_detector().score_transaction(
+            amount=amount,
+            currency=currency,
+            payment_method=payment_method,
+        )
+
         payment_doc = {
             "transaction_id": transaction_id,
             "user_id": user["user_id"],
@@ -338,6 +345,10 @@ def create_payment():
             "card_last4": card_last4,
             "description": description,
             "status": status,
+            "risk_score": risk_assessment["risk_score"],
+            "risk_level": risk_assessment["risk_level"],
+            "is_flagged": risk_assessment["is_flagged"],
+            "model_version": risk_assessment["model_version"],
             "created_at": now,
             "updated_at": now
         }
@@ -1011,6 +1022,64 @@ def confirm_payment():
         
     except Exception as e:
         return jsonify({"error": "Internal server error", "details": str(e)}), 500
+
+
+# ============================================================================
+# MLOps: Real-time Fraud Risk Scoring, Model Health & Retraining Endpoints
+# ============================================================================
+@app.route('/ml/health', methods=['GET'])
+@app.route('/api/ml/health', methods=['GET'])
+def ml_health():
+    """Return fraud model registry metadata and live inference telemetry."""
+    try:
+        return jsonify(get_fraud_detector().get_status()), 200
+    except Exception as e:
+        return jsonify({"status": "error", "details": str(e)}), 500
+
+
+@app.route('/ml/predict', methods=['POST'])
+@app.route('/api/ml/predict', methods=['POST'])
+def ml_predict():
+    """Score a candidate transaction for fraud risk."""
+    try:
+        data = request.get_json() or {}
+        amount = data.get("amount")
+        try:
+            amount = float(amount)
+            if amount <= 0:
+                return jsonify({"error": "'amount' must be greater than zero"}), 400
+        except (ValueError, TypeError):
+            return jsonify({"error": "'amount' must be a valid positive number"}), 400
+
+        currency = data.get("currency", "USD")
+        payment_method = data.get("payment_method", "Credit Card")
+        hour = data.get("hour")
+        if hour is not None:
+            hour = int(hour)
+
+        result = get_fraud_detector().score_transaction(
+            amount=amount,
+            currency=currency,
+            payment_method=payment_method,
+            hour=hour,
+        )
+        return jsonify({"prediction": result}), 200
+    except Exception as e:
+        return jsonify({"error": "Prediction failed", "details": str(e)}), 500
+
+
+@app.route('/ml/retrain', methods=['POST'])
+@app.route('/api/ml/retrain', methods=['POST'])
+def ml_retrain():
+    """Retrain the fraud risk model and hot-reload the serialized artifact."""
+    try:
+        data = request.get_json(silent=True) or {}
+        n_samples = int(data.get("n_samples", 2000))
+        n_samples = max(200, min(n_samples, 50000))
+        metadata = get_fraud_detector().retrain(n_samples=n_samples)
+        return jsonify({"message": "Model retrained and reloaded successfully", "model_metadata": metadata}), 200
+    except Exception as e:
+        return jsonify({"error": "Retraining failed", "details": str(e)}), 500
 
 if __name__ == '__main__':
     port = int(os.getenv("PORT", 5000))
